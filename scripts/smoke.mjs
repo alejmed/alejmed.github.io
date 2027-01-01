@@ -39,6 +39,10 @@ async function checkHome() {
     assert.deepEqual(pdf, { url: origin + '/resume.pdf', signature: '%PDF-' });
     await desktop.locator('#themeToggle').click();
   }
+  assert.equal(
+    await desktop.getByRole('link', { name: 'Get in touch' }).getAttribute('href'),
+    'mailto:alejbmed@gmail.com'
+  );
   await desktop.locator('.hero a[href="#work"]').click();
   const card = desktop.locator('#earnin-card .art');
   await card.scrollIntoViewIfNeeded();
