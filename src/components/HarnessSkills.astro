@@ -1,0 +1,219 @@
+---
+interface Props {
+  heading: 'h3' | 'h4';
+}
+const { heading: Heading } = Astro.props;
+const skills = [
+  {
+    label: 'Build',
+    icon: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+    task: 'Show a card refund',
+    action: 'Reuse the purchase row in Account Activity and show the refund as money coming in.',
+    rows: [
+      ['Purchase', '−$24.95'],
+      ['Refund', '+$24.95'],
+    ],
+  },
+  {
+    label: 'Test',
+    icon: 'M9 3h6m-5 0v6L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2L14 9V3M8 13h8',
+    task: 'Check both platforms',
+    action:
+      'Run local tests to verify that the same refund appears as a credit on Android and iOS.',
+    rows: [
+      ['Android emulator', '+$24.95'],
+      ['iOS simulator', '+$24.95'],
+    ],
+  },
+  {
+    label: 'Review',
+    icon: 'M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm12 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 8v8m12 0v-6a4 4 0 0 0-4-4h-2m2.5-3-3 3 3 3',
+    task: 'Share the change',
+    action:
+      'Open a pull request using the team’s template and prepare the refund for launch review.',
+    rows: [
+      ['Code review', 'Slack'],
+      ['Launch summary', 'PDF'],
+    ],
+  },
+];
+---
+
+<fieldset class="harness">
+  <legend>Example workflow for a card refund</legend>
+  {
+    skills.map(({ label, icon, task, action, rows }, i) => (
+      <>
+        <input
+          id={'skill-' + i}
+          type="radio"
+          name="mobile-skill"
+          checked={i === 0}
+          aria-controls={'scenario-' + i}
+        />
+        <label for={'skill-' + i}>
+          <span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={icon} />
+            </svg>
+          </span>
+          {label}
+        </label>
+        <section id={'scenario-' + i}>
+          <Heading class="task">{task}</Heading>
+          <p>{action}</p>
+          <dl>
+            {rows.map(([key, value]) => (
+              <div>
+                <dt>{key}</dt>
+                <dd class:list={{ credit: value.startsWith('+') }}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </>
+    ))
+  }
+</fieldset>
+<style>
+  .harness {
+    --violet: #5833c4;
+    --icon: clamp(50px, 11cqw, 62px);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100% - 12cqw, 440px);
+    min-width: 0;
+    border: none;
+    color: #17152b;
+    text-align: center;
+  }
+  legend,
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .harness::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--icon) / 2);
+    left: 16.67%;
+    right: 16.67%;
+    height: 2px;
+    background: #c2b8e9;
+  }
+  label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: clamp(16px, 3.5cqw, 19px);
+    line-height: 1.35;
+    font-weight: 610;
+    color: #494464;
+    border-radius: 12px;
+  }
+  label span {
+    display: grid;
+    place-items: center;
+    width: var(--icon);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #c2b8e9;
+    background: white;
+    transition:
+      transform 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  label svg {
+    width: 50%;
+  }
+  label:hover span {
+    transform: translateY(-3px);
+    border-color: var(--violet);
+  }
+  input:checked + label {
+    color: var(--violet);
+  }
+  input:checked + label span {
+    color: white;
+    background: var(--violet);
+    border-color: var(--violet);
+    box-shadow: 0 0 0 5px #dad0ff;
+  }
+  input:focus-visible + label {
+    outline: 3px solid var(--violet);
+    outline-offset: 6px;
+  }
+  section {
+    grid-area: 2/1/3/-1;
+    visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    margin-top: clamp(24px, 6cqw, 36px);
+  }
+  input:checked + label + section {
+    visibility: visible;
+    animation: enter 0.25s ease-out;
+  }
+  .task {
+    font-size: clamp(23px, 6cqw, 32px);
+    letter-spacing: -0.04em;
+    line-height: 1.18;
+  }
+  p {
+    color: #3b3756;
+    font-size: clamp(16px, 3.4cqw, 19px);
+    line-height: 1.45;
+    margin: 10px auto clamp(18px, 4.5cqw, 26px);
+    max-width: 36ch;
+    text-wrap: balance;
+  }
+  dl {
+    margin-top: auto;
+    text-align: left;
+    background: white;
+    border: 1px solid #dad5ed;
+    border-radius: 18px;
+    padding: 0 clamp(14px, 4cqw, 24px);
+    box-shadow: 0 6px 20px #2e16680a;
+    font-size: clamp(16px, 3.5cqw, 19px);
+    font-weight: 540;
+    line-height: 1.35;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: clamp(52px, 11cqw, 62px);
+  }
+  dl div + div {
+    border-top: 1px solid #e4e2ec;
+  }
+  dd {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .credit {
+    color: #006c48;
+  }
+  @keyframes enter {
+    from {
+      transform: translateY(6px);
+    }
+  }
+</style>

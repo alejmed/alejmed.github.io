@@ -3,7 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 ---
 
-<Layout title="Education | Alejandro Blanco">
+<Layout
+  title="Education | Alejandro Blanco"
+  description="Alejandro Blanco earned a B.S. in Computer Science from California State University, Sacramento in 2021."
+>
   <div class="container page-content">
     <PageHeader title="Education" />
 
@@ -46,7 +49,7 @@ import PageHeader from '../components/PageHeader.astro';
   }
 
   .year {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 1.75rem;
     font-weight: 700;
     color: var(--accent);

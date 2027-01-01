@@ -6,16 +6,23 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "resumes": "npm run build && node scripts/export-resumes.mjs",
     "check": "astro check",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "npm run build && node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
     "astro": "^4.16.0"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.4",
     "playwright-core": "^1.60.0",
     "prettier": "^3.3.0",
     "prettier-plugin-astro": "^0.14.0",
-    "puppeteer-core": "^25.1.0"
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.15.4"
   }
 }

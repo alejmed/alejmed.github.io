@@ -1,48 +1,33 @@
-export interface Project {
-  id: string;
-  name: string;
-  role: string;
-  company: string;
-  tags: string[];
-  description: string;
-  highlights: string[];
-  screenshots: string[];
-  repoUrl?: string;
-}
-
-export const projects: Project[] = [
+export const projects = [
   {
     id: 'earnin-card',
     name: 'EarnIn Card',
-    role: 'Cross-Platform Mobile Lead',
-    company: 'EarnIn',
+    role: 'Cross-platform lead',
     tags: ['Android', 'iOS', 'Kotlin', 'Swift'],
     description:
-      'Led a 7-engineer cross-platform team (3 Android, 4 iOS) to design, build, and launch the EarnIn Card. Drove scope definition, timelines, and stakeholder alignment from inception through GA, resulting in 600K+ waitlist signups and 1M+ Live Pay transactions post-launch.',
-    highlights: ['600K+ waitlist signups', '1M+ Live Pay transactions', '7-engineer team'],
-    screenshots: [],
-  },
-  {
-    id: 'ai-workflow',
-    name: 'AI Mobile Development Workflow',
-    role: 'Architect',
-    company: 'EarnIn',
-    tags: ['Internal Tooling', 'Android', 'iOS', 'AI'],
-    description:
-      "Pioneered and architected EarnIn's AI-assisted mobile development workflow, covering context management, custom local CI tooling, emulator and simulator automation, and platform-specific best practices for both Android and iOS. Adopted team-wide as the foundation for how the mobile org writes code.",
-    highlights: ['Team-wide adoption', 'Local CI tooling', 'Memory management system'],
-    screenshots: [],  // internal tool, terminal mockup used instead
+      'I led three Android and four iOS engineers through the launch of EarnIn Card. I set the scope and timeline with product and design, then worked with backend engineers on the APIs both apps needed.',
+    outcome:
+      'More than 600,000 people joined the waitlist. After launch, customers made over a million Live Pay transactions.',
   },
   {
     id: 'account-activity',
     name: 'Account Activity',
-    role: 'Android Owner',
-    company: 'EarnIn',
-    tags: ['Android', 'Kotlin', 'Jetpack Compose'],
+    role: 'Android owner',
+    tags: ['Kotlin', 'Jetpack Compose', 'API design'],
     description:
-      "Took full Android ownership of EarnIn's ledger-based transaction history system. Defined BE/FE API contracts, authored the engineering design document, built the Jetpack Compose UI, and iterated with product and design through launch.",
-    highlights: ['Full-stack ownership', 'Jetpack Compose UI', 'API contract definition'],
-    // Drop screenshots into public/screenshots/account-activity/ named 01.png, 02.png, etc.
-    screenshots: [],
+      'I owned Account Activity on Android, from the ledger API to the transaction history. Customers can check their balance, then filter and sort their transactions.',
+    outcome:
+      'I wrote the technical design and worked with backend engineers to define the API contract. I built the balance view, filters and transaction list in Jetpack Compose.',
+  },
+  {
+    id: 'ai-workflow',
+    name: 'MobileAgenticWorkflow',
+    tab: 'Agent harness',
+    role: 'Architect',
+    tags: ['Agent skills', 'Local CI', 'Device automation'],
+    description:
+      'I built a harness that turns our Android and iOS engineering practices into reusable skills for AI coding agents. Anyone at EarnIn who contributes to mobile gets the same tools our mobile engineers use every day.',
+    outcome:
+      'The entire mobile team adopted the harness. Engineers use it to follow platform conventions, run checks locally and prepare changes for review. Its evals check that agents follow our pull request and review practices.',
   },
 ];

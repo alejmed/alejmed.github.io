@@ -4,9 +4,12 @@ import PageHeader from '../components/PageHeader.astro';
 import { jobs } from '../data/experience';
 ---
 
-<Layout title="Experience | Alejandro Blanco">
+<Layout
+  title="Experience | Alejandro Blanco"
+  description="Alejandro Blanco’s experience as Mobile Lead and Senior Software Engineer at EarnIn, and Software Developer at eBay."
+>
   <div class="container page-content">
-    <PageHeader title="Experience" subtitle="4+ years building consumer products at scale." />
+    <PageHeader title="Experience" subtitle="From backend services at eBay to mobile products and AI tooling at EarnIn." />
 
     <div class="timeline">
       {
@@ -15,15 +18,6 @@ import { jobs } from '../data/experience';
             {/* Company header */}
             <div class="company-header">
               <div class="company-identity">
-                <img
-                  src={job.logo}
-                  alt={`${job.company} logo`}
-                  class="company-logo"
-                  width="44"
-                  height="44"
-                  loading="lazy"
-                  onerror="this.style.display='none'"
-                />
                 <div>
                   <h2 class="company-name">{job.company}</h2>
                   <p class="company-descriptor text-muted">{job.descriptor}</p>
@@ -61,11 +55,11 @@ import { jobs } from '../data/experience';
 
             <div class="roles-divider" />
 
-            {/* Roles */}
+            {job.impact && <p class="impact">{job.impact}</p>}
             {job.roles.map((role) => (
               <div class="role">
                 <div class="role-meta">
-                  <span class="role-title">{role.title}</span>
+                  <h3 class="role-title">{role.title}</h3>
                   <span class="role-period text-muted">{role.period}</span>
                 </div>
                 <ul class="bullets">
@@ -116,23 +110,6 @@ import { jobs } from '../data/experience';
     display: flex;
     align-items: center;
     gap: 0.875rem;
-  }
-
-  .company-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    outline: 1px solid rgba(0, 0, 0, 0.08);
-    outline-offset: -1px;
-    object-fit: contain;
-    background: white;
-    padding: 4px;
-    flex-shrink: 0;
-  }
-
-  :global(html.dark) .company-logo {
-    outline-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.06);
   }
 
   .company-name {
@@ -201,20 +178,19 @@ import { jobs } from '../data/experience';
   /* ─── Roles ─── */
   .role + .role {
     margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
   }
 
   .role-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem 1rem;
-    margin-bottom: 0.875rem;
+    gap: 0 1rem;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
   }
 
   .role-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--accent);
@@ -222,6 +198,11 @@ import { jobs } from '../data/experience';
 
   .role-period {
     font-size: 0.82rem;
+  }
+
+  .impact {
+    margin-bottom: 1.25rem;
+    font-weight: 520;
   }
 
   .bullets {
@@ -255,6 +236,10 @@ import { jobs } from '../data/experience';
 
   /* ─── Responsive ─── */
   @media (max-width: 540px) {
+    .role-meta {
+      display: grid;
+    }
+
     .company-header {
       flex-direction: column;
       gap: 0.75rem;

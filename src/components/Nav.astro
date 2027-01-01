@@ -1,153 +1,218 @@
 ---
 import DownloadIcon from './icons/DownloadIcon.astro';
 import ThemeToggle from './ThemeToggle.astro';
-
 const links = [
-  { href: '/', label: 'About' },
-  { href: '/experience', label: 'Experience' },
-  { href: '/skills', label: 'Skills' },
-  { href: '/education', label: 'Education' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/contact', label: 'Contact' },
+  ['work', 'Work'],
+  ['experience', 'Experience'],
+  ['skills', 'Skills'],
+  ['contact', 'Contact'],
 ];
-
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const page = Astro.url.pathname.split('/')[1];
 ---
 
-<nav>
-  <div class="nav-inner">
-    <a href="/" class="nav-logo">Alejandro Blanco</a>
-
-    <ul class="nav-links">
+<nav aria-label="Main">
+  <div class="container bar">
+    <a class="logo" href="/" aria-label="Alejandro Blanco home">
+      <svg width="49" height="34" viewBox="0 0 52 36" fill="currentColor"
+        ><path
+          fill-rule="evenodd"
+          d="M0 33 17 3h7l3 30h-7l-.5-7H11l-4 7zm14-13h5l-.6-8zM27 3h14c12 0 13 11 6 15 7 5 2 15-7 15H30zm7 6 .6 6h6c5 0 5-6 0-6zm1.2 12 .6 6H40c5 0 5-6 0-6z"
+        ></path></svg
+      >
+    </a>
+    <div id="links">
       {
-        links.map(({ href, label }) => (
-          <li>
-            <a href={href} class={path === href ? 'active' : ''}>
-              {label}
-            </a>
-          </li>
+        links.map(([id, name]) => (
+          <a
+            href={'/#' + id}
+            aria-current={page === (id === 'work' ? 'projects' : id) ? 'page' : undefined}
+          >
+            {name}
+          </a>
         ))
       }
-    </ul>
-
-    <div class="nav-right">
-      <a
-        id="resume-download"
-        href="/resume-light.pdf"
-        download="Alejandro Blanco - Resume.pdf"
-        class="btn-download"
-        title="Download Resume"
-        aria-label="Download Resume"
-      >
-        <DownloadIcon size={15} />
-        <span class="download-label">Resume</span>
-      </a>
+    </div>
+    <div class="tools">
       <ThemeToggle />
-      <button class="hamburger" id="hamburger" aria-label="Open menu">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
+      <a href="/resume.pdf" download="Alejandro Blanco - Resume.pdf" class="btn btn-outline"
+        ><DownloadIcon size={16} />Resume</a
+      >
+      <button class="menu" aria-expanded="false" aria-label="Menu" aria-controls="links">
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"
+          ><path d="M2 8h20M2 16h20"></path></svg
         >
-          <line x1="2" y1="5" x2="18" y2="5"></line>
-          <line x1="2" y1="10" x2="18" y2="10"></line>
-          <line x1="2" y1="15" x2="18" y2="15"></line>
-        </svg>
       </button>
     </div>
   </div>
 </nav>
-
-<!-- Mobile menu -->
-<div class="mobile-menu" id="mobileMenu">
-  {
-    links.map(({ href, label }) => (
-      <a href={href} class={path === href ? 'active' : ''}>
-        {label}
-      </a>
-    ))
-  }
-  <a id="resume-download-mobile" href="/resume-light.pdf" download="Alejandro Blanco - Resume.pdf" class="mobile-download">
-    Download Resume
-  </a>
-</div>
-
+<noscript
+  ><style is:global>
+    @media (max-width: 850px) {
+      nav .bar #links {
+        display: flex;
+        justify-content: space-between;
+        gap: 0;
+        padding: 0 var(--margin);
+      }
+      nav .bar .menu {
+        display: none;
+      }
+      nav {
+        margin-bottom: 46px;
+      }
+      html {
+        scroll-padding-top: 120px;
+      }
+    }
+  </style></noscript
+>
 <script>
-  const hamburger = document.getElementById('hamburger');
-  const menu = document.getElementById('mobileMenu');
-  hamburger?.addEventListener('click', () => menu?.classList.toggle('open'));
-  menu
-    ?.querySelectorAll('a')
-    .forEach((link) => link.addEventListener('click', () => menu.classList.remove('open')));
-
-  const resumeLinkIds = ['resume-download', 'resume-download-mobile'];
-
-  // Point the desktop and mobile resume links at the PDF matching the current theme.
-  function syncResumeLinks() {
-    const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    const file = `/resume-${mode}.pdf`;
-    const name = 'Alejandro Blanco - Resume.pdf';
-    for (const linkId of resumeLinkIds) {
-      const resumeLink = document.getElementById(linkId) as HTMLAnchorElement | null;
-      if (resumeLink) { resumeLink.href = file; resumeLink.download = name; }
-    }
+  const toggle = document.querySelector<HTMLButtonElement>('.menu')!;
+  const nav = document.querySelector('nav')!;
+  function setMenu(open: boolean) {
+    if (nav.classList.contains('open') === open) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+    if (open) nav.querySelector<HTMLAnchorElement>('#links a')?.focus();
   }
-
-  syncResumeLinks();
-  // Watch for class changes on <html> — avoids the race where a click listener
-  // reads the old class before the toggle has flipped it.
-  new MutationObserver(syncResumeLinks).observe(document.documentElement, {
-    attributeFilter: ['class'],
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', (e) => {
+    if (!toggle.contains(e.target as Node)) setMenu(false);
   });
-</script>
-
-<style>
-  .btn-download {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-    border-radius: 6px;
-    padding: 0.3rem 0.65rem;
-    text-decoration: none;
-    transition-property: background-color, border-color, scale;
-    transition-duration: 0.15s;
-    transition-timing-function: ease-out;
-    white-space: nowrap;
-  }
-
-  .btn-download:active {
-    scale: 0.96;
-  }
-
-  .btn-download:hover {
-    background: color-mix(in srgb, var(--accent) 15%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    text-decoration: none;
-  }
-
-  @media (max-width: 480px) {
-    .download-label {
-      display: none;
+  document.addEventListener('focusin', (e) => {
+    if (!nav.contains(e.target as Node)) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setMenu(false);
+      toggle.focus();
     }
+  });
+  const links = document.querySelectorAll<HTMLAnchorElement>('#links a');
+  const sections = [...links]
+    .map((a) => document.querySelector(a.hash))
+    .filter((s): s is Element => !!s);
+  if (sections.length) {
+    let active: Element | null | undefined;
+    function markSection() {
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const current = sections
+        .filter((s) => end || s.getBoundingClientRect().top < innerHeight * 0.38)
+        .pop();
+      if (active === current) return;
+      active = current;
+      for (const link of links) {
+        if (current && link.hash === '#' + current.id)
+          link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    markSection();
+    document.addEventListener('scroll', markSection, { passive: true });
   }
-
-  .mobile-download {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--accent) !important;
-    padding: 0.75rem 0.5rem;
+</script>
+<style>
+  nav {
+    position: sticky;
+    top: 0;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(20px);
+    z-index: 5;
     border-bottom: 1px solid var(--border);
+  }
+  .bar,
+  .tools,
+  #links,
+  .logo,
+  #links a {
+    display: flex;
+    align-items: center;
+  }
+  .bar {
+    height: var(--bar);
+    justify-content: space-between;
+  }
+  .logo {
+    color: var(--text);
+    height: 48px;
+  }
+  .logo:hover {
+    color: var(--accent);
+  }
+  #links {
+    gap: 36px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    height: 46px;
+    position: relative;
+  }
+  #links a:hover,
+  #links a[aria-current] {
+    color: var(--text);
     text-decoration: none;
+  }
+  #links a::after {
+    content: '';
+    background: var(--accent);
+    position: absolute;
+    bottom: 2px;
+    width: 100%;
+    height: 2px;
+    transform: scaleX(0);
+    transition: transform 0.24s;
+  }
+  #links a[aria-current]::after,
+  #links a:hover::after {
+    transform: scaleX(1);
+  }
+  .tools {
+    gap: 15px;
+  }
+  .btn {
+    padding: 0 19px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .menu {
+    display: none;
+  }
+  @media (max-width: 850px) {
+    .tools {
+      gap: 6px;
+    }
+    .menu {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-right: -9px;
+    }
+    .logo svg {
+      width: 42px;
+    }
+    #links {
+      display: none;
+      top: 100%;
+      width: 100%;
+      background: var(--bg);
+      padding: 12px var(--margin) 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .open #links {
+      display: block;
+    }
+    #links a {
+      width: fit-content;
+    }
+    .btn {
+      padding: 0 13px;
+      font-size: 13px;
+    }
   }
 </style>

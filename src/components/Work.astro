@@ -1,0 +1,239 @@
+---
+import AccountActivity from './AccountActivity.astro';
+import HarnessSkills from './HarnessSkills.astro';
+import ProjectBackdrop from './ProjectBackdrop.astro';
+import { projects } from '../data/projects';
+interface Props {
+  heading?: 'h2' | 'h3';
+  /** Show every project and let scroll-motion.ts stack them, instead of switching with tabs. */
+  scroll?: boolean;
+}
+const { heading: Heading = 'h3', scroll = false } = Astro.props;
+---
+
+<div class="work" data-tabs={scroll ? undefined : ''}>
+  <div class="work-heading">
+    <slot />
+    <div
+      class="choices"
+      role="group"
+      aria-label={scroll ? 'Jump to a project' : 'Select a project'}
+      hidden
+    >
+      {
+        projects.map((p, i) => (
+          <button aria-pressed={scroll ? undefined : i === 0} aria-controls={p.id}>
+            {p.tab ?? p.name}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  {
+    projects.map((p) => (
+      <>
+        {scroll && <div class="marker" />}
+        <div class="panel">
+          <article id={p.id} aria-labelledby={p.id + '-title'}>
+            <div class="story">
+              <p class="section-label">EarnIn &nbsp; / &nbsp; {p.role}</p>
+              <Heading class="title" id={p.id + '-title'}>
+                <span class="rise">{p.name}</span>
+              </Heading>
+              <p>{p.description}</p>
+              <p>{p.outcome}</p>
+              <ul>
+                {p.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </div>
+            <div
+              class:list={['art', p.id]}
+              aria-hidden={p.id === 'earnin-card' ? 'true' : undefined}
+            >
+              {p.id === 'earnin-card' && <ProjectBackdrop />}
+              {p.id === 'earnin-card' && (
+                <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
+              )}
+              {p.id === 'account-activity' && <AccountActivity />}
+              {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
+            </div>
+          </article>
+        </div>
+      </>
+    ))
+  }
+</div>
+<script>
+  const tabs = document.querySelector<HTMLElement>('.work[data-tabs]');
+  if (tabs) mountTabs(tabs);
+
+  function mountTabs(work: HTMLElement) {
+    const choices = work.querySelector<HTMLElement>('.choices')!;
+    const buttons = [...choices.querySelectorAll('button')];
+    const panels = work.querySelectorAll<HTMLElement>('article');
+    function select(index: number) {
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index));
+        panels[i].hidden = i !== index;
+      });
+    }
+    choices.hidden = false;
+    select(
+      Math.max(
+        0,
+        buttons.findIndex((b) => '#' + b.getAttribute('aria-controls') === location.hash)
+      )
+    );
+    buttons.forEach((button, i) => {
+      button.addEventListener('click', () => select(i));
+      button.addEventListener('keydown', (event) => {
+        const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+        if (!direction) return;
+        event.preventDefault();
+        const next = (i + direction + buttons.length) % buttons.length;
+        buttons[next].focus();
+        select(next);
+      });
+    });
+  }
+</script>
+<style>
+  .choices:not([hidden]) {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+    width: fit-content;
+    padding: 5px;
+    background: var(--surface);
+    border-radius: 99px;
+    border: 1px solid var(--border);
+  }
+  button {
+    font-size: 14px;
+    font-weight: 550;
+    min-height: 44px;
+    padding: 0 20px;
+    color: var(--text-muted);
+    border-radius: 99px;
+    transition:
+      background 0.22s,
+      color 0.22s;
+  }
+  button:hover {
+    color: var(--text);
+  }
+  button:is([aria-pressed='true'], [aria-current='true']) {
+    color: var(--bg);
+    background: var(--text);
+  }
+  article:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: clip;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .story {
+    container-type: inline-size;
+    padding: clamp(28px, 4vw, 60px);
+    align-self: center;
+  }
+  .story,
+  .art > :not(svg) {
+    animation: reveal 0.36s cubic-bezier(0.25, 0.7, 0.3, 1);
+  }
+  @keyframes reveal {
+    from {
+      transform: translateY(7px);
+    }
+  }
+  .title {
+    font-size: clamp(30px, 3.1vw, 44px);
+    margin: 16px 0 24px;
+  }
+  #ai-workflow-title {
+    font-size: min(8.7cqw, 44px);
+  }
+  .story p:not(.section-label) {
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+  ul {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    list-style: none;
+    margin-top: 26px;
+  }
+  li {
+    font-size: 13px;
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 24px;
+  }
+  .art {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    container-type: inline-size;
+    overflow: hidden;
+    min-height: 300px;
+  }
+  .earnin-card {
+    background: #191a20;
+  }
+  .earnin-card img {
+    width: 94%;
+    height: 88%;
+    position: absolute;
+    object-fit: contain;
+    filter: drop-shadow(0 2cqw 1cqw #0005) drop-shadow(0 5cqw 5cqw #0008);
+  }
+  .art.account-activity {
+    aspect-ratio: auto;
+    place-items: stretch;
+    background: #fff;
+  }
+  .ai-workflow {
+    background: #f1efff;
+    padding-block: 32px;
+  }
+  @media (max-width: 810px) {
+    article:not([hidden]) {
+      grid-template-columns: 1fr;
+    }
+    .art {
+      grid-row: 1;
+      min-height: 0;
+      aspect-ratio: 1.55;
+      width: 100%;
+    }
+    .art.ai-workflow {
+      aspect-ratio: auto;
+      padding-block: 30px;
+    }
+    .story {
+      padding: 24px;
+    }
+    .choices:not([hidden]) {
+      gap: 0;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+    button {
+      font-size: clamp(11px, 3.05vw, 14px);
+      padding: 0 4px;
+      flex: auto;
+    }
+    .section-label {
+      font-size: 10px;
+    }
+  }
+</style>

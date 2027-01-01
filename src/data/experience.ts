@@ -12,55 +12,64 @@ export interface Role {
 export interface Job {
   company: string;
   location: string;
-  logo: string;
   descriptor: string;
   tags: string[];
   link: CompanyLink;
   roles: Role[];
+  impact?: string;
 }
 
 export const jobs: Job[] = [
   {
     company: 'EarnIn',
     location: 'Palo Alto, CA · Remote',
-    logo: 'https://logo.clearbit.com/earnin.com',
     descriptor: 'Fintech · Earned Wage Access',
-    tags: ['Android', 'iOS', 'Kotlin', 'Swift', 'Jetpack Compose'],
+    tags: ['Android', 'iOS', 'Kotlin', 'Swift', 'Jetpack Compose', 'Developer tools'],
     link: {
       label: 'earnin.com',
       url: 'https://www.earnin.com',
     },
     roles: [
       {
-        title: 'Senior Software Engineer',
-        period: 'Aug 2022 - Present',
+        title: 'Mobile Lead',
+        period: 'Oct 2026 – Present',
         bullets: [
-          '<strong>EarnIn Card:</strong> Led 7-engineer cross-platform team (3 Android, 4 iOS) to launch and GA, driving 600K+ waitlist signups and 1M+ Live Pay transactions post-launch.',
-          "<strong>Account Activity:</strong> Full Android ownership of EarnIn's ledger-based transaction system, covering BE/FE contracts, engineering design, Jetpack Compose UI, and product/design iteration.",
-          "<strong>AI Mobile Lead:</strong> Architected EarnIn's AI-assisted mobile development workflow: memory management, custom local CI tooling, emulator/simulator automation, and iOS/Android best practices. Adopted team-wide.",
-          '<strong>Cross-Team Alignment:</strong> Defined scope, timelines, and stakeholder alignment across multiple product initiatives; drove API contract definition across product, design, and backend teams.',
+          'Lead engineers, designers and product managers, and set the direction for shipping mobile features.',
+          'Run experimentation on mobile features with A/B tests and feature flags.',
+        ],
+      },
+      {
+        title: 'Senior Software Engineer',
+        period: 'Aug 2022 – Oct 2026',
+        bullets: [
+          'Led seven engineers (three Android, four iOS) through the <strong>EarnIn Card</strong> launch. Set scope with product and design, then coordinated API changes with backend teams.',
+          'Owned <strong>Account Activity</strong> on Android. Defined the ledger API with backend engineers and built the balance view, transaction history, filters and sorting in Jetpack Compose.',
+          'Built <strong>MobileAgenticWorkflow</strong>, an AI coding harness adopted by the entire mobile team. It gives any engineer at EarnIn the tools to contribute to Android and iOS.',
+          'Turned platform conventions into reusable agent skills. Automated local checks on Android emulators and iOS simulators so engineers could test changes before code review.',
+          'Built evals that check whether AI agents follow pull request templates, post reviews in Slack and generate PDFs for feature launches and bug fixes.',
         ],
       },
     ],
+    impact:
+      'More than 600,000 people joined the EarnIn Card waitlist, and customers made over 1 million Live Pay transactions after launch.',
   },
   {
     company: 'eBay',
     location: 'San Jose, CA',
-    logo: 'https://logo.clearbit.com/ebay.com',
     descriptor: 'E-Commerce · Buyer Experience',
     tags: ['Java', 'Spring Boot', 'Jenkins', 'Grafana'],
     link: { label: 'ebay.com', url: 'https://www.ebay.com' },
     roles: [
       {
         title: 'Software Developer',
-        period: 'Sep 2021 - Aug 2022',
+        period: 'Sep 2021 – Aug 2022',
         bullets: [
-          'Identified and resolved backend bugs across high-traffic Buyer Experience purchase flows.',
-          'Assisted migration of legacy Spring services to Spring Boot, modernizing backend architecture.',
-          'Updated and validated Jenkins CI/CD job configurations to ensure correct pipeline behavior post-migration.',
-          'Monitored Grafana dashboards during rollouts to verify metrics aligned with expected baselines.',
+          'Fixed bugs in eBay’s purchase flows and helped migrate Java services from Spring to Spring Boot.',
+          'Updated Jenkins pipelines for the migration and checked rollout metrics against baselines in Grafana.',
         ],
       },
     ],
   },
 ];
+
+export const currentTitle = jobs[0].roles[0].title;
