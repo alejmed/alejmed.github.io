@@ -84,6 +84,20 @@ a {
 a:hover {
   text-decoration: underline;
 }
+/* Underline the words only. The arrow moves instead, so the link reads as one piece. */
+.arrow-link:hover {
+  text-decoration: none;
+}
+.arrow-link:hover span:not(.arrow) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.arrow {
+  transition: transform 0.2s;
+}
+.arrow-link:hover .arrow {
+  transform: translate(var(--nudge, 2px, -2px));
+}
 button {
   background: none;
   border: none;

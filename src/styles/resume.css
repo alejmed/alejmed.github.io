@@ -22,7 +22,8 @@
 .back {
   margin-right: auto;
 }
-.back span {
+.back .arrow {
+  --nudge: -3px, 0;
   font-size: 20px;
 }
 .download {

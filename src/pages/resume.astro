@@ -32,7 +32,9 @@ const highlights = [
   <body>
     <main class="resume-wrap">
       <nav aria-label="Résumé downloads">
-        <a class="back" href="/"><span aria-hidden="true">←</span> Back</a>
+        <a class="back arrow-link" href="/"
+          ><span class="arrow" aria-hidden="true">←</span><span>Back</span></a
+        >
         {
           downloads.map(([name, href, file]) => (
             <a class="download" href={href} download={file}>
