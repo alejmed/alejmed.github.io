@@ -123,6 +123,28 @@ async function checkHome() {
   );
 }
 
+// The example moves on with its Next button, a click on a step or the arrow keys.
+async function checkWorkflow() {
+  const page = await openSite(1280, 800, {}, '/projects/#ai-workflow');
+  const workflow = page.locator('.harness');
+  const next = workflow.locator('button');
+  const shows = async (task, label) => {
+    await workflow.locator('section:visible').getByText(task, { exact: true }).waitFor();
+    assert.equal((await next.innerText()).trim(), label);
+  };
+  await shows('Show a card refund', 'Next: Test');
+  await next.click();
+  await shows('Check both platforms', 'Next: Review');
+  await next.click();
+  await shows('Share the change', 'Start again');
+  await next.click();
+  await shows('Show a card refund', 'Next: Test');
+  await workflow.getByText('Review', { exact: true }).click();
+  await shows('Share the change', 'Start again');
+  await page.keyboard.press('ArrowLeft');
+  await shows('Check both platforms', 'Next: Review');
+}
+
 async function checkProjectTabs() {
   const page = await openSite(1280, 800, {}, '/projects/');
   const tabs = page.locator('.choices button');
@@ -244,6 +266,7 @@ try {
   await Promise.all([
     checkHome(),
     checkProjectTabs(),
+    checkWorkflow(),
     checkSectionLinks(),
     checkReducedMotion(),
     checkPhone(),
@@ -251,7 +274,7 @@ try {
   ]);
   assert.deepEqual(errors, []);
   console.log(
-    'Passed desktop, scroll, section link, reduced motion, phone and JavaScript-disabled checks.'
+    'Passed desktop, workflow, scroll, section link, reduced motion, phone and JavaScript-disabled checks.'
   );
 } finally {
   await browser.close();
