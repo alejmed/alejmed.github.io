@@ -40,7 +40,7 @@ export const jobs: Job[] = [
       'Owned <strong>Account Activity</strong> on Android. Defined the ledger API with backend engineers and built the balance view, transaction history, filters and sorting in Jetpack Compose.',
       'Built <strong>MobileAgenticWorkflow</strong>, an AI coding harness adopted by the entire mobile team. It gives any engineer at EarnIn the tools to contribute to Android and iOS.',
       'Turned platform conventions into reusable agent skills. Automated local checks on Android emulators and iOS simulators so engineers could test changes before code review.',
-      'Developed evaluations to check whether AI agents followed pull request templates, posted reviews in Slack and generated PDFs for feature launches and bug fixes.',
+      'Built evals that check whether AI agents follow pull request templates, post reviews in Slack and generate PDFs for feature launches and bug fixes.',
     ],
   },
   {

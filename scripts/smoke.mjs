@@ -100,6 +100,7 @@ try {
     await phone.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),
     'auto'
   );
+  const descriptions = new Set();
   for (const path of [
     '',
     'experience',
@@ -113,6 +114,9 @@ try {
     await phone.goto(origin + '/' + (path ? path + '/' : ''));
     await phone.evaluate(() => document.fonts.ready);
     assert.equal(await phone.locator('main h1').count(), 1, path);
+    const description = await phone.locator('meta[name="description"]').getAttribute('content');
+    assert.ok(!descriptions.has(description), path + ' needs its own description');
+    descriptions.add(description);
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
     assert.equal(await phone.locator('a[download]').first().getAttribute('href'), '/resume.pdf');
   }

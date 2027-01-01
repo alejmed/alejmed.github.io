@@ -1,6 +1,7 @@
 ---
 import { currentTitle } from '../data/experience';
 import Nav from '../components/Nav.astro';
+import PageMeta from '../components/PageMeta.astro';
 import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/global.css';
 
@@ -11,10 +12,8 @@ interface Props {
 
 const {
   title,
-  description = `Alejandro Blanco is ${currentTitle} at EarnIn. He led the mobile launch of EarnIn Card and built MobileAgenticWorkflow for Android and iOS developers.`,
+  description = `Alejandro Blanco is ${currentTitle} at EarnIn. He led the mobile launch of EarnIn Card and built MobileAgenticWorkflow, an AI harness for anyone contributing to its Android and iOS apps.`,
 } = Astro.props;
-
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -22,22 +21,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-
-    <!-- OG / Social -->
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://alejmed.github.io/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://alejmed.github.io/og.png" />
+    <PageMeta title={title} description={description} />
 
     <!-- Theme init (prevents flash on first load) -->
     <ThemeInit />

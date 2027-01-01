@@ -2,7 +2,7 @@ export const projects = [
   {
     id: 'earnin-card',
     name: 'EarnIn Card',
-    role: 'Mobile lead',
+    role: 'Cross-platform lead',
     tags: ['Android', 'iOS', 'Kotlin', 'Swift'],
     description:
       'I led three Android and four iOS engineers through the launch of EarnIn Card. I set the scope and timeline with product and design, then worked with backend engineers on the APIs both apps needed.',
@@ -15,7 +15,7 @@ export const projects = [
     role: 'Android owner',
     tags: ['Kotlin', 'Jetpack Compose', 'API design'],
     description:
-      'I owned Account Activity on Android, from the ledger API to the transaction history. Customers can check how much they can spend, filter for pending charges and sort transactions by date or amount.',
+      'I owned Account Activity on Android, from the ledger API to the transaction history. Customers can check their balance, then filter and sort their transactions.',
     outcome:
       'I wrote the technical design and worked with backend engineers to define the API contract. I built the balance view, filters and transaction list in Jetpack Compose.',
   },
@@ -23,11 +23,11 @@ export const projects = [
     id: 'ai-workflow',
     name: 'MobileAgenticWorkflow',
     tab: 'Agent harness',
-    role: 'AI mobile lead',
+    role: 'Architect',
     tags: ['Agent skills', 'Local CI', 'Device automation'],
     description:
-      'I built a harness that turns our Android and iOS engineering practices into reusable skills for AI coding agents. Anyone at EarnIn making their first mobile change gets the same tools our mobile engineers use every day.',
+      'I built a harness that turns our Android and iOS engineering practices into reusable skills for AI coding agents. Anyone at EarnIn who contributes to mobile gets the same tools our mobile engineers use every day.',
     outcome:
-      'The entire mobile team adopted the harness. Engineers use it to follow platform conventions, run checks locally and prepare changes for review.',
+      'The entire mobile team adopted the harness. Engineers use it to follow platform conventions, run checks locally and prepare changes for review. Its evals check that agents follow our pull request and review practices.',
   },
 ];

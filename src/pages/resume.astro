@@ -1,5 +1,6 @@
 ---
 import DownloadIcon from '../components/icons/DownloadIcon.astro';
+import PageMeta from '../components/PageMeta.astro';
 import ThemeInit from '../components/ThemeInit.astro';
 import { currentTitle, jobs } from '../data/experience';
 import { skillGroups } from '../data/skills';
@@ -22,7 +23,10 @@ const highlights = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Alejandro Blanco | {currentTitle} | Resume</title>
+    <PageMeta
+      title={`Alejandro Blanco | ${currentTitle} | Resume`}
+      description={`Résumé of Alejandro Blanco, ${currentTitle} at EarnIn. Read it online or download the recruiter or portfolio PDF.`}
+    />
     <ThemeInit />
   </head>
   <body>
@@ -62,8 +66,8 @@ const highlights = [
           }
         </div>
         <p class="profile">
-          Mobile engineer with 4+ years in fintech, focused on payments and AI tools for Android and
-          iOS developers.
+          Mobile engineer with 4+ years in fintech, focused on payments and AI tools for mobile
+          development.
           {jobs[0].impact}
         </p>
         <section>
