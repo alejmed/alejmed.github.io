@@ -17,7 +17,7 @@ export function mountScrollMotion() {
   const hero = $('.hero');
   const intro = $('.intro');
   const studio = $('.studio');
-  const sculpture = $('.object', studio);
+  const artwork = $('.object', studio);
   const work = $('.work');
   const heading = $('.work-heading');
   const choices = $('.choices');
@@ -96,7 +96,7 @@ export function mountScrollMotion() {
     if (turn !== scrolled) {
       turn = scrolled;
       studio.dispatchEvent(new CustomEvent('turn', { detail: scrolled }));
-      sculpture.style.transform = `translateY(${-scrolled * 45}px) scale(${1 - scrolled * 0.14})`;
+      artwork.style.transform = `translateY(${-scrolled * 45}px) scale(${1 - scrolled * 0.14})`;
       intro.style.transform = `translateY(${scrolled * 30}px)`;
     }
 

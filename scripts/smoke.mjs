@@ -146,6 +146,35 @@ async function checkSectionLinks() {
   }
 }
 
+// The tree sways in the breeze, holds still with reduced motion and still turns when asked.
+async function checkTree() {
+  const open = async (options) => {
+    const page = await openSite(1280, 800, options, '/contact/');
+    await page.addInitScript(() => {
+      window.draws = 0;
+      const draw = WebGL2RenderingContext.prototype.drawArraysInstanced;
+      WebGL2RenderingContext.prototype.drawArraysInstanced = function (...args) {
+        window.draws++;
+        draw.apply(this, args);
+      };
+    });
+    await page.goto(origin + '/');
+    await page.waitForFunction(() => window.draws > 0);
+    return page;
+  };
+  const moving = await open({});
+  await moving.waitForFunction(() => window.draws > 30);
+  const still = await open({ reducedMotion: 'reduce' });
+  const count = async () => {
+    await still.waitForTimeout(300);
+    return still.evaluate(() => window.draws);
+  };
+  const settled = await count();
+  assert.equal(await count(), settled, 'The tree holds still with reduced motion');
+  await still.locator('.studio button').click();
+  assert.ok((await count()) > settled, 'The tree turns when the button is pressed');
+}
+
 async function checkReducedMotion() {
   const page = await openSite(1280, 800, { reducedMotion: 'reduce' });
   const moved = () =>
@@ -241,13 +270,14 @@ try {
     checkHome(),
     checkProjectTabs(),
     checkSectionLinks(),
+    checkTree(),
     checkReducedMotion(),
     checkPhone(),
     checkWithoutJavaScript(),
   ]);
   assert.deepEqual(errors, []);
   console.log(
-    'Passed desktop, scroll, section link, reduced motion, phone and JavaScript-disabled checks.'
+    'Passed desktop, tree, scroll, section link, reduced motion, phone and JavaScript-disabled checks.'
   );
 } finally {
   await browser.close();

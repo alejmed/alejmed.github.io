@@ -15,8 +15,7 @@ nav {
 }
 
 /* First load */
-.intro > *,
-.studio .object {
+.intro > * {
   animation: arrive 0.78s cubic-bezier(0.2, 0.75, 0.23, 1) backwards;
 }
 .intro h1 {
@@ -28,21 +27,10 @@ nav {
 .intro .actions {
   animation-delay: 0.16s;
 }
-.studio .object {
-  animation-name: unfold;
-  animation-duration: 1s;
-}
 @keyframes arrive {
   from {
     opacity: 0;
     transform: translateY(26px);
-  }
-}
-@keyframes unfold {
-  from {
-    opacity: 0.2;
-    scale: 0.84;
-    rotate: -12deg;
   }
 }
 

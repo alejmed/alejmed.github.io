@@ -45,7 +45,7 @@ const stack = [
     name: 'Astro',
     url: 'https://astro.build',
     role: 'Framework',
-    detail: 'Astro builds eight static pages. Small scripts handle navigation, scroll motion and the interactive sculpture.',
+    detail: 'Astro builds eight static pages. Small scripts handle navigation, scroll motion and the interactive tree.',
   },
   {
     name: 'TypeScript',
@@ -74,8 +74,8 @@ const decisions = [
     detail: 'OS preference sets the initial theme via an inline script before first paint, preventing any flash. Toggling writes to sessionStorage so the choice persists across page navigations within the same tab. Closing the tab clears sessionStorage and the OS preference takes over again on the next visit.',
   },
   {
-    label: 'Interactive sculpture',
-    detail: 'A vertex shader sweeps a twisted ellipse along a trefoil knot. A fragment shader lights the strands. The sculpture redraws on demand and falls back to a static image when WebGL 2 is unavailable.',
+    label: 'Interactive tree',
+    detail: 'A small script grows the trunk, branches and about 2,000 leaves from a fixed seed. WebGL 2 shaders bend them in the breeze and push leaves away from the pointer. Drawing stops when the tree leaves the screen. With reduced motion it holds still, and without WebGL 2 it becomes a static image.',
   },
   {
     label: 'Scroll motion',

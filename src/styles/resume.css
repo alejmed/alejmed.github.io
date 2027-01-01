@@ -71,7 +71,6 @@
   height: auto;
   top: -5px;
   right: 0;
-  transform: rotate(-14deg);
 }
 .resume h1 {
   font-size: clamp(40px, 6.3vw, 58px);
