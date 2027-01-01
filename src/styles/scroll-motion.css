@@ -6,7 +6,7 @@ nav::after {
   left: 0;
   width: 100%;
   height: 2px;
-  background: var(--accent);
+  background: var(--pop);
   transform: scaleX(var(--read, 0));
   transform-origin: left;
 }
@@ -85,7 +85,7 @@ nav {
   overflow: hidden;
   isolation: isolate;
   border-radius: 26px;
-  box-shadow: 0 10px 28px #1c0f060d;
+  box-shadow: 0 10px 28px #3d2c1210;
 }
 #work article::after {
   content: '';
@@ -94,7 +94,7 @@ nav {
   z-index: 3;
   pointer-events: none;
   border-radius: inherit;
-  background: #0d0805;
+  background: #12160d;
   opacity: var(--shade, 0);
 }
 #work .deck .work-heading {

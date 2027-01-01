@@ -37,20 +37,13 @@
     display: grid;
     place-items: center;
   }
-  .studio::before,
-  .studio::after {
+  .studio::before {
     content: '';
     position: absolute;
     inset: -12% -12%;
     z-index: -1;
     pointer-events: none;
-  }
-  .studio::before {
     background: radial-gradient(ellipse closest-side, var(--glow), transparent);
-  }
-  .studio::after {
-    background: radial-gradient(circle, var(--grid) 0.85px, transparent 1px) center / 22px 22px;
-    mask-image: radial-gradient(ellipse closest-side, black 10%, transparent 100%);
   }
   .object {
     width: 100%;

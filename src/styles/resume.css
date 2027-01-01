@@ -43,12 +43,12 @@
 }
 .resume {
   --pad: 48px;
-  --ink: #1b1613;
-  --muted: #5f564f;
-  --brand: #b34400;
-  --rule: #ead9ca;
+  --ink: #2e251b;
+  --muted: #645a4a;
+  --brand: #4a6332;
+  --rule: #dcd5c0;
   background: #fff;
-  color: #3a312b;
+  color: #40372b;
   line-height: 1.52;
   font-size: 16px;
   border-radius: 20px;
@@ -57,7 +57,7 @@
   padding-bottom: var(--pad);
 }
 .resume header {
-  background: radial-gradient(ellipse at top right, #5a2408, transparent 48%), #140e0a;
+  background: radial-gradient(ellipse at top right, #5d6c3f, transparent 58%), #28311f;
   padding: 44px var(--pad) 30px;
   position: relative;
   isolation: isolate;
@@ -79,16 +79,16 @@
   letter-spacing: -0.065em;
 }
 .resume h1 span {
-  color: #ff9a4f;
+  color: #f3b47c;
 }
 .specialty {
   margin-top: 9px;
   font-size: 19px;
   letter-spacing: -0.025em;
-  color: #f7e9dd;
+  color: #f6efe0;
 }
 .specialty strong {
-  color: #ffb37a;
+  color: #f3b47c;
 }
 .contact-line {
   font-size: 14px;
@@ -96,7 +96,7 @@
   align-items: center;
   gap: 8px 24px;
   flex-wrap: wrap;
-  color: #f9efe6;
+  color: #f6efe0;
   margin-top: 25px;
 }
 .contact-line a {
@@ -109,7 +109,7 @@
   justify-content: space-between;
   gap: 18px;
   padding: 20px var(--pad);
-  background: #fff2e6;
+  background: #f7ecd9;
   font-size: 14px;
   color: #4d3a2c;
 }
@@ -413,10 +413,10 @@
   }
   /* The default browser print layout and application PDF use a single text column. */
   html:not([data-edition='portfolio']) .resume {
-    --brand: #a34000;
-    --ink: #1b1613;
-    --rule: #e3cdbb;
-    color: #2a231e;
+    --brand: #4a6332;
+    --ink: #2e251b;
+    --rule: #d3cdb4;
+    color: #332a20;
     font:
       14.5px/1.38 Arial,
       Helvetica,
@@ -464,7 +464,7 @@
       letter-spacing: -0.025em;
     }
     .specialty {
-      color: var(--brand);
+      color: #805330;
     }
     .contact-line {
       color: #4d3a2c;

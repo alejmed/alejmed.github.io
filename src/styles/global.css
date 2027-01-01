@@ -5,35 +5,36 @@
   font-display: swap;
 }
 :root {
-  --bg: #faf8f5;
-  --surface: #fff;
-  --text: #1b1613;
-  --text-muted: #5f564f;
-  --accent: #b34400;
-  --accent-h: #9c3c00;
-  --on-accent: white;
-  --glow: #ffd3ac90;
-  --grid: #b344004d;
-  --border: #e6dfd7;
-  --outline: #cfc5ba;
-  --shadow: 0 2px 5px #2a170805, 0 12px 42px #2a170808;
+  --bg: #f6f1e5;
+  --surface: #fffdf7;
+  --text: #2e251b;
+  --text-muted: #645a4a;
+  --accent: #4a6332;
+  --accent-h: #3b5127;
+  --on-accent: #fffdf5;
+  /* Second accent, for details only. Too light for text in the light theme. */
+  --pop: #dd8b47;
+  --glow: #f6cf9f80;
+  --border: #e3dac6;
+  --outline: #cbbfa6;
+  --shadow: 0 2px 5px #3d2c1206, 0 12px 42px #3d2c120a;
   --radius: 20px;
   --bar: 82px;
   --margin: 6vw;
 }
 html.dark {
   color-scheme: dark;
-  --bg: #0f0c0a;
-  --surface: #191512;
-  --text: #faf7f4;
-  --text-muted: #b8aea5;
-  --accent: #ff9a4f;
-  --accent-h: #ffb37a;
-  --on-accent: #241003;
-  --glow: #8a3a0c50;
-  --grid: #ffb98459;
-  --border: #2e2822;
-  --outline: #4b423a;
+  --bg: #1b2017;
+  --surface: #252b1f;
+  --text: #f6efe0;
+  --text-muted: #c0b9a3;
+  --accent: #f3b47c;
+  --accent-h: #f8c899;
+  --on-accent: #2e1d0d;
+  --pop: #a9c17d;
+  --glow: #6b6a3060;
+  --border: #363d2d;
+  --outline: #566048;
   --shadow: none;
 }
 *,

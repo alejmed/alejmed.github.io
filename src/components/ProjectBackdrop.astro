@@ -1,22 +1,22 @@
 <svg class="backdrop" viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <linearGradient id="graphite" x1="0" y1="0" x2="1" y2=".5">
-      <stop stop-color="#636674"></stop>
-      <stop offset=".26" stop-color="#272932"></stop>
-      <stop offset=".53" stop-color="#0e0e13"></stop>
-      <stop offset=".82" stop-color="#393942"></stop>
-      <stop offset="1" stop-color="#1a1b20"></stop>
+    <linearGradient id="moss" x1="0" y1="0" x2="1" y2=".5">
+      <stop stop-color="#86926a"></stop>
+      <stop offset=".26" stop-color="#3d4932"></stop>
+      <stop offset=".53" stop-color="#1f281a"></stop>
+      <stop offset=".82" stop-color="#4f5d40"></stop>
+      <stop offset="1" stop-color="#2b3523"></stop>
     </linearGradient>
     <linearGradient id="groove" x1="0" y1="0" x2=".96" y2=".22">
-      <stop stop-color="#07070b"></stop>
-      <stop offset=".33" stop-color="#18191f"></stop>
-      <stop offset=".57" stop-color="#373941"></stop>
-      <stop offset=".78" stop-color="#111217"></stop>
-      <stop offset="1" stop-color="#090a0c"></stop>
+      <stop stop-color="#141b0f"></stop>
+      <stop offset=".33" stop-color="#2b3521"></stop>
+      <stop offset=".57" stop-color="#505f3f"></stop>
+      <stop offset=".78" stop-color="#202919"></stop>
+      <stop offset="1" stop-color="#141a0f"></stop>
     </linearGradient>
     <linearGradient id="edge" x1=".03" y1="0" x2=".94" y2=".45">
       <stop stop-color="#fff" stop-opacity=".06"></stop>
-      <stop offset=".2" stop-color="#f6f6ff" stop-opacity=".5"></stop>
+      <stop offset=".2" stop-color="#fff1d6" stop-opacity=".5"></stop>
       <stop offset=".48" stop-color="#fffcde" stop-opacity=".03"></stop>
       <stop offset=".82" stop-color="#fff" stop-opacity=".4"></stop>
       <stop offset="1" stop-color="#ffffed" stop-opacity=".06"></stop>
@@ -28,7 +28,7 @@
       <use href="#sweep" stroke="url(#edge)" transform="translate(0 -9)" stroke-width="1"></use>
     </g>
   </defs>
-  <path fill="url(#graphite)" d="M0 0H600V480H0Z"></path>
+  <path fill="url(#moss)" d="M0 0H600V480H0Z"></path>
   {
     Array.from({ length: 57 }, (_, i) => (
       <g transform={`translate(${(i - 15) * 5} ${(i - 15) * 13})`}>
@@ -36,7 +36,7 @@
         {(i === 10 || i === 40) && (
           <use
             href="#sweep"
-            stroke="#ffed61"
+            stroke="#f5bb82"
             transform="translate(0 -9)"
             stroke-width="2"
             fill="none"

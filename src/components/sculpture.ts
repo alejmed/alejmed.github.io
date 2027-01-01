@@ -47,12 +47,14 @@ void main(){
   float shine=pow(max(0.,dot(n,normalize(vec3(-.5,.7,1.)))),5.);
   float rim=pow(1.-abs(n.z),2.);
   float light=clamp(.5+.4*n.y-.16*n.x+.19*depth,0.,1.);
-  vec3 base=mix(vec3(.17,.03,.012),vec3(.97,.31,.03),light);
-  base=mix(base,vec3(1.,.64,.25),smoothstep(.3,1.,n.x*.6+n.y*.4+depth*.36));
-  base+=vec3(.34,.4,.36)*shine+vec3(.34,.17,.09)*rim;
-  base+=vec3(.1,.0,.15)*max(0.,sin(uv.x*18.849+uv.y*6.283)) * light;
-  float threads=.83+detail*(.30*band+.06*cos(2.*strand*6.283));
-  vec3 highlight=vec3(.27,.25,.18)*pow(max(0.,band),4.)*detail;
+  // Moss in the shade, apricot where the sun would fall, bark along parts of the length.
+  vec3 base=mix(vec3(.085,.11,.045),vec3(.40,.50,.23),light);
+  float bark=smoothstep(-.25,.95,sin(uv.x*12.566+uv.y*6.283+.6));
+  base=mix(base,mix(vec3(.17,.095,.05),vec3(.62,.40,.24),light),bark*.85);
+  base=mix(base,vec3(.96,.68,.42),.9*smoothstep(.35,1.05,n.x*.6+n.y*.4+depth*.36));
+  base+=vec3(.20,.16,.10)*shine+vec3(.13,.11,.06)*rim;
+  float threads=.86+detail*(.22*band+.05*cos(2.*strand*6.283));
+  vec3 highlight=vec3(.15,.13,.08)*pow(max(0.,band),4.)*detail;
   color=vec4(base*threads+highlight*(.36+light+shine),1.);
 }`;
 
