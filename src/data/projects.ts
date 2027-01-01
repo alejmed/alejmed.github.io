@@ -15,9 +15,9 @@ export const projects = [
     role: 'Android owner',
     tags: ['Kotlin', 'Jetpack Compose', 'API design'],
     description:
-      'I built the Android transaction history that lets customers see how deposits, card purchases and cash outs affect their balance.',
+      'I owned Account Activity on Android, from the ledger API to the transaction history. Customers can check how much they can spend, filter for pending charges and sort transactions by date or amount.',
     outcome:
-      'I worked with backend engineers to define the ledger API, wrote the technical design and built the screen in Jetpack Compose. With product and design, I refined how each entry appears in the list.',
+      'I wrote the technical design and worked with backend engineers to define the API contract. I built the balance view, filters and transaction list in Jetpack Compose.',
   },
   {
     id: 'ai-workflow',

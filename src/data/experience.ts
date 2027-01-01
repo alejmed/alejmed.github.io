@@ -37,7 +37,7 @@ export const jobs: Job[] = [
           'Built MobileAgenticWorkflow, a shared AI harness for anyone contributing to Android or iOS at EarnIn. The entire mobile team adopted it.',
           'Turned mobile engineering practices into reusable agent skills with persistent project context, local CI checks and automated tests on Android emulators and iOS simulators.',
           'Added evals to check that models follow pull request templates, post reviews in Slack and generate review PDFs for feature launches and bug fixes.',
-          'Owned Account Activity on Android. Defined the ledger API contract with backend engineers and built the transaction history in Jetpack Compose.',
+          'Owned Account Activity on Android. Defined the ledger API contract with backend engineers and built the balance view, transaction filters and sorting in Jetpack Compose.',
         ],
       },
     ],

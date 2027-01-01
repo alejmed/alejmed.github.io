@@ -1,0 +1,522 @@
+---
+const merchants = {
+  target: 'Target',
+  chase: 'Chase',
+  uber: 'Uber',
+  starbucks: 'Starbucks',
+  apple: 'Apple',
+  doordash: 'DoorDash',
+  nike: 'Nike',
+  spotify: 'Spotify',
+};
+// Newest first, with amounts in cents. These are illustrative transactions.
+const transactions: [day: number, merchant: keyof typeof merchants, cents: number, type: string][] =
+  [
+    [18, 'target', -4299, 'Pending'],
+    [18, 'chase', 215000, 'Bank transfer'],
+    [17, 'starbucks', -675, 'Card purchase'],
+    [17, 'uber', -2180, 'Ride'],
+    [16, 'apple', 2495, 'Refund'],
+    [15, 'spotify', -1299, 'Subscription'],
+    [14, 'apple', -2495, 'Card purchase'],
+    [13, 'chase', 10000, 'Bank transfer'],
+    [12, 'starbucks', -520, 'Card purchase'],
+    [11, 'doordash', -1812, 'Food delivery'],
+    [10, 'uber', -1250, 'Ride'],
+    [9, 'nike', -8214, 'Card purchase'],
+    [8, 'target', -1600, 'Card purchase'],
+    [6, 'chase', -167820, 'Bank transfer'],
+    [5, 'nike', -12560, 'Card purchase'],
+    [4, 'chase', 215000, 'Bank transfer'],
+  ];
+const openingBalance = 10545;
+const available = transactions.reduce((sum, [, , amount]) => sum + amount, openingBalance);
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const dollars = (cents: number) => currency.format(cents / 100);
+---
+
+<div class="ledger-host">
+  <div class="activity" role="group" aria-label="Account activity with sample data">
+    <div class="balance">
+      <span>Available balance</span>
+      <strong>{dollars(available)}</strong>
+      <small>Sample data</small>
+      <button class="close" type="button" aria-label="Close full history" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg>
+      </button>
+    </div>
+    <div class="history">
+      <div class="toolbar">
+        <b>Transactions</b>
+        <div class="controls" hidden>
+          <label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"
+              ><path d="M3 7h4m5 0h9M3 17h9m5 0h4"></path><circle cx="9.5" cy="7" r="2.5"
+              ></circle><circle cx="14.5" cy="17" r="2.5"></circle></svg
+            >
+            <select aria-label="Filter transactions">
+              <option value="all">All activity</option>
+              <option value="in">Money in</option>
+              <option value="out">Money out</option>
+              <option value="pending">Pending</option>
+            </select>
+          </label>
+          <label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"
+              ><path d="M7 20V4L3 8m14-4v16l4-4"></path></svg
+            >
+            <select aria-label="Sort transactions">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="largest">Largest first</option>
+              <option value="smallest">Smallest first</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <ul aria-label="Transactions">
+        {
+          transactions.map(([day, merchant, cents, type], i) => (
+            <li data-cents={cents} data-pending={type === 'Pending' || undefined} hidden={i >= 5}>
+              <img
+                src={'/merchants/' + merchant + '.svg'}
+                alt=""
+                width="40"
+                height="40"
+                class={merchant}
+              />
+              <div>
+                <b>{merchants[merchant]}</b>
+                <small>
+                  Jun {day} · <span>{type}</span>
+                </small>
+              </div>
+              <strong class:list={{ credit: cents > 0 }}>
+                {(cents > 0 ? '+' : '−') + dollars(Math.abs(cents))}
+              </strong>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="foot" hidden>
+        <span role="status"></span>
+        <button class="expand" type="button" aria-haspopup="dialog"
+          ><span>View all</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <dialog aria-label="Full account activity"></dialog>
+</div>
+<script>
+  const host = document.querySelector<HTMLElement>('.ledger-host')!;
+  const activity = host.querySelector<HTMLElement>('.activity')!;
+  const dialog = host.querySelector('dialog')!;
+  const expand = host.querySelector<HTMLButtonElement>('.expand')!;
+  const close = host.querySelector<HTMLButtonElement>('.close')!;
+  const [filter, sort] = activity.querySelectorAll('select');
+  const list = activity.querySelector('ul')!;
+  const rows = Array.from(list.children) as HTMLLIElement[];
+  const amount = (row: HTMLLIElement) => Number(row.dataset.cents);
+
+  function render() {
+    const matches = rows.filter((row) => {
+      if (filter.value === 'in') return amount(row) > 0;
+      if (filter.value === 'out') return amount(row) < 0;
+      if (filter.value === 'pending') return row.hasAttribute('data-pending');
+      return true;
+    });
+    if (sort.value === 'oldest') matches.reverse();
+    if (sort.value === 'largest' || sort.value === 'smallest') {
+      const direction = sort.value === 'largest' ? -1 : 1;
+      matches.sort((a, b) => direction * (Math.abs(amount(a)) - Math.abs(amount(b))));
+    }
+    const visible = dialog.open ? matches : matches.slice(0, 5);
+    list.replaceChildren(...visible);
+    visible.forEach((row) => (row.hidden = false));
+    const truncated = visible.length < matches.length;
+    const count = truncated ? visible.length + ' of ' + matches.length : String(matches.length);
+    activity.querySelector('[role="status"]')!.textContent =
+      count + (matches.length === 1 ? ' transaction' : ' transactions');
+    expand.querySelector('span')!.textContent = truncated ? 'View all' : 'Expand';
+    expand.hidden = dialog.open;
+    close.hidden = !dialog.open;
+    dialog.scrollTop = 0;
+  }
+  activity.querySelector<HTMLElement>('.controls')!.hidden = false;
+  activity.querySelector<HTMLElement>('.foot')!.hidden = false;
+  filter.addEventListener('change', render);
+  sort.addEventListener('change', render);
+  expand.addEventListener('click', () => {
+    host.style.minHeight = host.offsetHeight + 'px';
+    dialog.append(activity);
+    dialog.showModal();
+    render();
+    close.focus();
+  });
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    host.prepend(activity);
+    host.style.minHeight = '';
+    render();
+    expand.focus({ preventScroll: true });
+  });
+  render();
+</script>
+<style>
+  .ledger-host,
+  dialog {
+    container-type: inline-size;
+    color-scheme: light;
+    background: white;
+  }
+  .activity {
+    --gutter: clamp(16px, 5.5cqw, 32px);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    line-height: 1.3;
+    color: #16181e;
+    background: white;
+    font-size: clamp(14px, 2.8cqw, 16px);
+  }
+  .balance {
+    position: relative;
+    padding: 24px var(--gutter) 16px;
+    color: #59616b;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .balance strong {
+    display: block;
+    margin-top: 3px;
+    color: #14161c;
+    font-size: clamp(34px, 8cqw, 44px);
+    font-weight: 640;
+    letter-spacing: -0.055em;
+    line-height: 1.15;
+  }
+  .balance small {
+    position: absolute;
+    right: var(--gutter);
+    top: 26px;
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .history {
+    padding: 0 var(--gutter);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .toolbar,
+  .controls:not([hidden]),
+  label,
+  li:not([hidden]),
+  .foot:not([hidden]),
+  button:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  .toolbar,
+  .foot {
+    justify-content: space-between;
+  }
+  .toolbar {
+    gap: 10px;
+    padding: 9px 0 7px;
+  }
+  .toolbar b {
+    font-size: clamp(18px, 3.7cqw, 21px);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+  }
+  .controls {
+    gap: 7px;
+  }
+  label {
+    position: relative;
+    color: #30343c;
+  }
+  label svg {
+    position: absolute;
+    left: 12px;
+    pointer-events: none;
+    width: 16px;
+  }
+  label::after {
+    content: '';
+    position: absolute;
+    right: 13px;
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+    pointer-events: none;
+  }
+  select {
+    width: 100%;
+    min-width: 0;
+    appearance: none;
+    font:
+      550 13px Inter,
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    color: inherit;
+    height: 44px;
+    padding: 0 26px 0 34px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    background: #f4f5f7;
+    transition: background-color 0.18s;
+  }
+  select:hover {
+    background: #edeef2;
+  }
+  label:has(option:not(:first-child):checked) select {
+    border-color: #a4a9b4;
+    background: #f1f2f5;
+  }
+  ul {
+    list-style: none;
+    flex: 1;
+    min-height: 320px;
+  }
+  li {
+    position: relative;
+    gap: 13px;
+    min-height: 64px;
+  }
+  li + li:before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 53px;
+    height: 1px;
+    background: #edeef0;
+  }
+  img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex: none;
+    object-fit: contain;
+    padding: 7px;
+    box-shadow: inset 0 0 0 1px #e8e9ec;
+  }
+  .starbucks {
+    padding: 3px;
+    box-shadow: none;
+  }
+  .spotify {
+    background: black;
+    box-shadow: none;
+    padding: 5px;
+  }
+  .uber {
+    background: white;
+    filter: invert(1);
+    padding: 5px;
+  }
+  .apple,
+  .nike {
+    background: #f3f4f6;
+    box-shadow: none;
+    padding: 9px;
+  }
+  .chase {
+    padding: 7px;
+  }
+  svg {
+    display: block;
+    width: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  li b,
+  li strong {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  li small {
+    display: block;
+    font-size: 13px;
+    color: #606570;
+    margin-top: 3px;
+  }
+  li[data-pending] small span {
+    color: #885607;
+    font-weight: 520;
+  }
+  li strong {
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    li {
+      animation: row-in 220ms cubic-bezier(0.2, 0.75, 0.3, 1);
+    }
+    dialog[open] {
+      animation: open-history 240ms cubic-bezier(0.2, 0.75, 0.3, 1);
+    }
+    @keyframes row-in {
+      from {
+        translate: 0 5px;
+      }
+    }
+    @keyframes open-history {
+      from {
+        translate: 0 14px;
+      }
+    }
+  }
+  .credit {
+    color: #037447;
+  }
+  .foot {
+    min-height: 52px;
+    color: #606570;
+    font-size: 13px;
+    gap: 5px;
+  }
+  button {
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .expand {
+    font-weight: 650;
+    color: #181b22;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .expand svg {
+    width: 16px;
+  }
+  .expand:hover {
+    text-decoration: underline;
+  }
+  .activity :focus-visible {
+    outline-color: #345de7;
+    outline-offset: 2px;
+  }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: none;
+    width: min(100%, 680px);
+    max-width: 100%;
+    max-height: 94%;
+    border-radius: 22px;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: #030b14bd;
+    backdrop-filter: blur(6px);
+  }
+  :global(html:has(.ledger-host dialog[open])) {
+    overflow: hidden;
+  }
+  dialog .activity {
+    height: auto;
+  }
+  dialog .balance {
+    border-bottom: 1px solid #edeef0;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  dialog .balance small {
+    right: 72px;
+  }
+  .close {
+    position: absolute;
+    right: 14px;
+    top: 10px;
+    color: #171820;
+    background: #f4f5f7;
+    border-radius: 50%;
+  }
+  dialog ul {
+    min-height: 0;
+  }
+  dialog li {
+    min-height: 66px;
+  }
+  @container (max-width:505px) {
+    .toolbar {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 9px;
+    }
+    label {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+  @container (max-width:330px) {
+    .activity {
+      --gutter: 12px;
+    }
+    .balance {
+      font-size: 13px;
+    }
+    label svg {
+      display: none;
+    }
+    select {
+      padding: 0 19px 0 9px;
+      font-size: 12px;
+    }
+    label::after {
+      right: 10px;
+    }
+    li {
+      gap: 8px;
+    }
+    li b,
+    li strong {
+      font-size: 13px;
+    }
+    li small {
+      font-size: 11px;
+    }
+    li img {
+      width: 34px;
+      height: 34px;
+    }
+    li + li:before {
+      left: 42px;
+    }
+    .foot {
+      font-size: 12px;
+    }
+  }
+  @container (max-width:340px) {
+    dialog .balance small {
+      display: none;
+    }
+  }
+  @media (max-width: 680px) {
+    dialog {
+      height: 100%;
+      max-height: 100%;
+      border-radius: 0;
+    }
+  }
+  @media (max-height: 500px) {
+    dialog .balance {
+      position: relative;
+    }
+  }
+</style>

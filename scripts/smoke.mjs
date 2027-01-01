@@ -58,7 +58,32 @@ try {
   await card.locator('img').evaluate((image) => image.decode());
   assert.doesNotMatch(await card.innerText(), /live\s*pay/i);
   await desktop.locator('.choices button').nth(1).click();
-  await desktop.locator('#account-activity').waitFor();
+  const ledger = desktop.locator('#account-activity');
+  const filter = ledger.getByLabel('Filter transactions');
+  const sort = ledger.getByLabel('Sort transactions');
+  const rows = ledger.locator('li[data-cents]');
+  assert.equal(await rows.count(), 5);
+  await ledger.getByRole('button', { name: 'View all' }).click();
+  await ledger.getByRole('dialog').waitFor();
+  assert.equal(await rows.count(), 16);
+  await ledger
+    .locator('li img')
+    .evaluateAll((logos) => Promise.all(logos.map((img) => img.decode())));
+  await filter.selectOption('out');
+  await sort.selectOption('largest');
+  assert.equal(await rows.first().getAttribute('data-cents'), '-167820');
+  await filter.selectOption('pending');
+  assert.equal(await rows.count(), 1);
+  assert.equal(await ledger.locator('.balance strong').innerText(), '$2,483.16');
+  assert.match(await rows.first().innerText(), /Target/);
+  assert.doesNotMatch(await ledger.locator('.balance').innerText(), /ledger balance/i);
+  await desktop.keyboard.press('Escape');
+  await ledger.locator('dialog').waitFor({ state: 'hidden' });
+  await ledger.locator('.expand').waitFor();
+  assert.equal(await filter.inputValue(), 'pending');
+  await filter.selectOption('all');
+  await sort.selectOption('newest');
+  await desktop.locator('.choices button').nth(1).focus();
   await desktop.keyboard.press('ArrowRight');
   await desktop.locator('#ai-workflow').waitFor();
   assert.equal(await desktop.locator('.work article:visible').count(), 1);

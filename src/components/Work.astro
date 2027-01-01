@@ -1,4 +1,5 @@
 ---
+import AccountActivity from './AccountActivity.astro';
 import HarnessSkills from './HarnessSkills.astro';
 import ProjectBackdrop from './ProjectBackdrop.astro';
 import { projects } from '../data/projects';
@@ -34,28 +35,12 @@ const { heading: Heading = 'h3' } = Astro.props;
             ))}
           </ul>
         </div>
-        <div class:list={['art', p.id]} aria-hidden={p.id === 'ai-workflow' ? undefined : 'true'}>
-          <ProjectBackdrop project={p.id} />
+        <div class:list={['art', p.id]} aria-hidden={p.id === 'earnin-card' ? 'true' : undefined}>
+          {p.id === 'earnin-card' && <ProjectBackdrop />}
           {p.id === 'earnin-card' && (
             <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
           )}
-          {p.id === 'account-activity' && (
-            <div class="activity">
-              <b>Account activity</b>
-              <small>Sample transactions</small>
-              {[
-                ['↙', 'Direct deposit', '+$2,150.00'],
-                ['↗', 'EarnIn Card', '−$42.99'],
-                ['↙', 'Cash out', '+$200.00'],
-              ].map(([icon, label, value]) => (
-                <div class:list={{ deposit: value.startsWith('+') }}>
-                  <i>{icon}</i>
-                  {label}
-                  <span>{value}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          {p.id === 'account-activity' && <AccountActivity />}
           {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
         </div>
       </article>
@@ -188,66 +173,10 @@ const { heading: Heading = 'h3' } = Astro.props;
     object-fit: contain;
     filter: drop-shadow(0 2cqw 1cqw #0005) drop-shadow(0 5cqw 5cqw #0008);
   }
-  .account-activity {
-    background: #80d3bc;
-  }
-  .activity {
-    position: relative;
-    width: 72%;
-    border-radius: 4cqw;
-    background: linear-gradient(135deg, #fff, #f6fffe);
-    color: #142427;
-    box-shadow:
-      0 4cqw 7cqw #00403844,
-      0 0.6cqw 1.5cqw #00383112;
-    border: 1px solid #fff;
-    font-variant-numeric: tabular-nums;
-    font-size: 2.85cqw;
-    letter-spacing: -0.03em;
-    padding: 5cqw 4.6cqw 3cqw;
-    rotate: -3deg;
-  }
-  .activity small {
-    color: #546768;
-    font-size: 2.5cqw;
-    display: block;
-    margin: 0.7cqw 0 2.8cqw;
-  }
-  .activity b {
-    font-size: 4.6cqw;
-    display: block;
-    letter-spacing: -0.055em;
-    line-height: 1.1;
-    font-weight: 660;
-  }
-  .activity div {
-    display: flex;
-    align-items: center;
-    gap: 2cqw;
-    border-top: 1px solid #dfe9e6;
-    padding: 1.9cqw 0;
-    font-weight: 510;
-  }
-  .activity i {
-    font-style: normal;
-    background: #e8ebff;
-    color: #524890;
-    border-radius: 50%;
-    width: 6.6cqw;
-    line-height: 6.6cqw;
-    font-size: 3.5cqw;
-    text-align: center;
-  }
-  .deposit i {
-    background: #d6f8ea;
-  }
-  .deposit i,
-  .deposit span {
-    color: #006d51;
-  }
-  .activity span {
-    margin-left: auto;
-    font-weight: 610;
+  .art.account-activity {
+    aspect-ratio: auto;
+    place-items: stretch;
+    background: #fff;
   }
   .ai-workflow {
     background: radial-gradient(ellipse at 68% 26%, #dbcaff, #8d6eed 52%, #40237e);
