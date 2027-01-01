@@ -91,7 +91,7 @@ try {
   const scenario = desktop.locator('#ai-workflow section:visible h4');
   assert.equal(await scenario.innerText(), 'Show a card refund');
   await desktop.locator('#ai-workflow').getByText('Test', { exact: true }).click();
-  assert.equal(await scenario.innerText(), 'Verify the new row');
+  assert.equal(await scenario.innerText(), 'Check both platforms');
   await desktop.keyboard.press('ArrowRight');
   assert.equal(await scenario.innerText(), 'Share the change');
 
@@ -133,6 +133,21 @@ try {
   const basic = await openSite(320, 660, { javaScriptEnabled: false });
   assert.equal(await basic.locator('.work article:visible').count(), 3);
   assert.ok(await basic.locator('.studio img').isVisible());
+  const workflow = basic.locator('#ai-workflow .harness');
+  for (const step of ['Build', 'Test', 'Review']) {
+    await workflow.getByText(step, { exact: true }).click();
+    const text = workflow.locator('label, section:visible :is(p, dt, dd)');
+    assert.ok(
+      await text.evaluateAll((nodes) =>
+        nodes.every(
+          (node) =>
+            parseFloat(getComputedStyle(node).fontSize) >= 16 &&
+            node.scrollWidth <= node.clientWidth
+        )
+      ),
+      step + ' should stay readable at 320px'
+    );
+  }
   assert.deepEqual(errors, []);
   console.log('Passed desktop, phone and JavaScript-disabled portfolio checks.');
 } finally {
