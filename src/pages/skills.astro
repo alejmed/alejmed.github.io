@@ -6,7 +6,10 @@ import { skillGroups } from '../data/skills';
 
 <Layout title="Skills | Alejandro Blanco">
   <div class="container page-content">
-    <PageHeader title="Skills" subtitle="Technologies and tools I work with day-to-day." />
+    <PageHeader
+      title="Skills"
+      subtitle="How I build mobile features, run experiments and measure what changes after launch."
+    />
 
     <div class="skills-grid">
       {
@@ -132,7 +135,7 @@ import { skillGroups } from '../data/skills';
     stroke-width: 1.5;
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 760px) {
     .skills-grid {
       grid-template-columns: 1fr;
     }

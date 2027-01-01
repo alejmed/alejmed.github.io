@@ -140,7 +140,7 @@ const stats = [
                 <Fragment set:html={group.icon} />
                 {group.category}
               </h3>
-              <p>{group.skills.join(' · ')}</p>
+              <p>{group.skills.join('\u00a0· ')}</p>
             </div>
           ))
         }
@@ -483,6 +483,7 @@ const stats = [
   }
   .skill p {
     margin: 10px 0 0 32px;
+    text-wrap: balance;
   }
   #contact {
     text-align: center;
