@@ -44,11 +44,11 @@ void main(){
   float shine=pow(max(0.,dot(n,normalize(vec3(-.5,.7,1.)))),5.);
   float rim=pow(1.-abs(n.z),2.);
   float light=clamp(.5+.4*n.y-.16*n.x+.19*depth,0.,1.);
-  vec3 base=mix(vec3(.067,.019,.21),vec3(.39,.17,.98),light);
-  base=mix(base,vec3(.55,.59,1.),smoothstep(.3,1.,n.x*.6+n.y*.4+depth*.36));
-  base+=vec3(.55,.48,.39)*shine+vec3(.27,.24,.43)*rim;
-  base+=vec3(.24,.14,.08)*max(0.,sin(uv.x*18.849+uv.y*6.283)) * light;
+  vec3 base=mix(vec3(.17,.03,.012),vec3(.97,.31,.03),light);
+  base=mix(base,vec3(1.,.64,.25),smoothstep(.3,1.,n.x*.6+n.y*.4+depth*.36));
+  base+=vec3(.34,.4,.36)*shine+vec3(.34,.17,.09)*rim;
+  base+=vec3(.1,.0,.15)*max(0.,sin(uv.x*18.849+uv.y*6.283)) * light;
   float threads=.83+detail*(.30*band+.06*cos(2.*strand*6.283));
-  vec3 highlight=vec3(.29,.25,.31)*pow(max(0.,band),4.)*detail;
+  vec3 highlight=vec3(.27,.25,.18)*pow(max(0.,band),4.)*detail;
   color=vec4(base*threads+highlight*(.36+light+shine),1.);
 }`;function ft(n){const t=n.getContext("webgl2",{alpha:!0,antialias:!0});if(!t)return;const l=t.createProgram();for(const[y,m]of[[t.VERTEX_SHADER,mt],[t.FRAGMENT_SHADER,ut]]){const s=t.createShader(y);t.shaderSource(s,m),t.compileShader(s),t.attachShader(l,s)}if(t.linkProgram(l),!t.getProgramParameter(l,t.LINK_STATUS))return;t.useProgram(l),t.enable(t.DEPTH_TEST);const v=t.getUniformLocation(l,"angle");return(y,m)=>{const s=Math.min(1200,Math.round(n.clientWidth*Math.min(devicePixelRatio,2)));n.width!==s&&(n.width=n.height=s,t.viewport(0,0,s,s)),t.clear(t.COLOR_BUFFER_BIT|t.DEPTH_BUFFER_BIT),t.uniform2f(v,y,m),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,642,72)}}function pt(n){const t=n.querySelector("canvas"),l=n.querySelector("button"),v=n.querySelector(".object"),y=ft(t);let m=.35,s=-.32,$=m,h=s,b=0,z=0;const f=()=>y?.(m+w*.55,s+w*1.65);let w=0;const u=()=>v.style.rotate=w*38+"deg";if(n.addEventListener("turn",a=>{w=a.detail,t.hidden?u():b||f()}),!y){v.classList.add("fallback");return}const C=matchMedia("(prefers-reduced-motion: reduce)");function T(a){const p=C.matches?1:1-Math.exp(-Math.min(a-z,50)/75);z=a,m+=($-m)*p,s+=(h-s)*p,f(),b=Math.abs($-m)+Math.abs(h-s)>.001?requestAnimationFrame(T):0}function L(){b||(b=requestAnimationFrame(T))}t.hidden=l.hidden=!1,f();const _=new ResizeObserver(L);_.observe(t),t.addEventListener("webglcontextlost",()=>{cancelAnimationFrame(b),t.hidden=l.hidden=!0,_.disconnect(),v.classList.add("fallback"),u()});let d;t.addEventListener("pointerdown",a=>{!a.isPrimary||a.button!==0||(t.setPointerCapture(a.pointerId),d={id:a.pointerId,x:a.clientX,y:a.clientY})}),t.addEventListener("pointermove",a=>{d?.id===a.pointerId&&($+=(a.clientY-d.y)*5/t.clientWidth,h-=(a.clientX-d.x)*5/t.clientWidth,d.x=a.clientX,d.y=a.clientY,L())}),t.addEventListener("lostpointercapture",()=>{d=void 0}),l.addEventListener("click",()=>{h-=Math.PI/4,L()})}const gt=document.querySelector(".studio");pt(gt);
