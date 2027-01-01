@@ -305,7 +305,8 @@ const stats = [
       gap: 32px 0;
       padding: 28px 0;
     }
-    .stats div:nth-child(odd) {
+    .stats div:nth-child(odd),
+    .stats div + div:nth-child(odd) {
       padding-left: 0;
       border: 0;
     }

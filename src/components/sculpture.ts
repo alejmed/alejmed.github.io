@@ -47,12 +47,12 @@ void main(){
   float shine=pow(max(0.,dot(n,normalize(vec3(-.5,.7,1.)))),5.);
   float rim=pow(1.-abs(n.z),2.);
   float light=clamp(.5+.4*n.y-.16*n.x+.19*depth,0.,1.);
-  vec3 base=mix(vec3(.067,.019,.21),vec3(.39,.17,.98),light);
-  base=mix(base,vec3(.55,.59,1.),smoothstep(.3,1.,n.x*.6+n.y*.4+depth*.36));
-  base+=vec3(.55,.48,.39)*shine+vec3(.27,.24,.43)*rim;
-  base+=vec3(.24,.14,.08)*max(0.,sin(uv.x*18.849+uv.y*6.283)) * light;
+  vec3 base=mix(vec3(.17,.03,.012),vec3(.97,.31,.03),light);
+  base=mix(base,vec3(1.,.64,.25),smoothstep(.3,1.,n.x*.6+n.y*.4+depth*.36));
+  base+=vec3(.34,.4,.36)*shine+vec3(.34,.17,.09)*rim;
+  base+=vec3(.1,.0,.15)*max(0.,sin(uv.x*18.849+uv.y*6.283)) * light;
   float threads=.83+detail*(.30*band+.06*cos(2.*strand*6.283));
-  vec3 highlight=vec3(.29,.25,.31)*pow(max(0.,band),4.)*detail;
+  vec3 highlight=vec3(.27,.25,.18)*pow(max(0.,band),4.)*detail;
   color=vec4(base*threads+highlight*(.36+light+shine),1.);
 }`;
 

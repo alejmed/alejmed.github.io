@@ -85,7 +85,7 @@ const skills = [
 </fieldset>
 <style>
   .harness {
-    --violet: #5833c4;
+    --active: #b34400;
     --icon: clamp(50px, 11cqw, 62px);
     position: relative;
     display: grid;
@@ -93,7 +93,7 @@ const skills = [
     width: min(100% - 12cqw, 440px);
     min-width: 0;
     border: none;
-    color: #17152b;
+    color: #21160f;
     text-align: center;
   }
   legend,
@@ -111,7 +111,7 @@ const skills = [
     left: 16.67%;
     right: 16.67%;
     height: 2px;
-    background: #c2b8e9;
+    background: #eec6a3;
   }
   label {
     position: relative;
@@ -122,7 +122,7 @@ const skills = [
     font-size: clamp(16px, 3.5cqw, 19px);
     line-height: 1.35;
     font-weight: 610;
-    color: #494464;
+    color: #5c4a3d;
     border-radius: 12px;
   }
   label span {
@@ -131,7 +131,7 @@ const skills = [
     width: var(--icon);
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 2px solid #c2b8e9;
+    border: 2px solid #eec6a3;
     background: white;
     transition:
       transform 0.2s,
@@ -143,19 +143,19 @@ const skills = [
   }
   label:hover span {
     transform: translateY(-3px);
-    border-color: var(--violet);
+    border-color: var(--active);
   }
   input:checked + label {
-    color: var(--violet);
+    color: var(--active);
   }
   input:checked + label span {
     color: white;
-    background: var(--violet);
-    border-color: var(--violet);
-    box-shadow: 0 0 0 5px #dad0ff;
+    background: var(--active);
+    border-color: var(--active);
+    box-shadow: 0 0 0 5px #ffdabb;
   }
   input:focus-visible + label {
-    outline: 3px solid var(--violet);
+    outline: 3px solid var(--active);
     outline-offset: 6px;
   }
   section {
@@ -175,7 +175,7 @@ const skills = [
     line-height: 1.18;
   }
   p {
-    color: #3b3756;
+    color: #54463c;
     font-size: clamp(16px, 3.4cqw, 19px);
     line-height: 1.45;
     margin: 10px auto clamp(18px, 4.5cqw, 26px);
@@ -186,10 +186,10 @@ const skills = [
     margin-top: auto;
     text-align: left;
     background: white;
-    border: 1px solid #dad5ed;
+    border: 1px solid #f0dccb;
     border-radius: 18px;
     padding: 0 clamp(14px, 4cqw, 24px);
-    box-shadow: 0 6px 20px #2e16680a;
+    box-shadow: 0 6px 20px #5a28080a;
     font-size: clamp(16px, 3.5cqw, 19px);
     font-weight: 540;
     line-height: 1.35;
@@ -202,7 +202,7 @@ const skills = [
     min-height: clamp(52px, 11cqw, 62px);
   }
   dl div + div {
-    border-top: 1px solid #e4e2ec;
+    border-top: 1px solid #f0e6dd;
   }
   dd {
     font-weight: 650;
