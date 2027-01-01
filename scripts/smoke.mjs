@@ -115,7 +115,7 @@ async function checkHome() {
   await desktop.locator('details[open] li').first().waitFor();
   assert.equal(
     await desktop.locator('.contact a').first().getAttribute('href'),
-    'mailto:alejmedina@duck.com'
+    'mailto:alejbmed@gmail.com'
   );
 }
 
