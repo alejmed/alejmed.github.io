@@ -12,7 +12,6 @@ export interface Role {
 export interface Job {
   company: string;
   location: string;
-  logo: string;
   descriptor: string;
   tags: string[];
   link: CompanyLink;
@@ -23,7 +22,6 @@ export const jobs: Job[] = [
   {
     company: 'EarnIn',
     location: 'Palo Alto, CA · Remote',
-    logo: 'https://logo.clearbit.com/earnin.com',
     descriptor: 'Fintech · Earned Wage Access',
     tags: ['Android', 'iOS', 'Kotlin', 'Swift', 'Jetpack Compose'],
     link: {
@@ -33,12 +31,12 @@ export const jobs: Job[] = [
     roles: [
       {
         title: 'Senior Software Engineer',
-        period: 'Aug 2022 - Present',
+        period: 'Aug 2022 – Present',
         bullets: [
-          '<strong>EarnIn Card:</strong> Led 7-engineer cross-platform team (3 Android, 4 iOS) to launch and GA, driving 600K+ waitlist signups and 1M+ Live Pay transactions post-launch.',
-          "<strong>Account Activity:</strong> Full Android ownership of EarnIn's ledger-based transaction system, covering BE/FE contracts, engineering design, Jetpack Compose UI, and product/design iteration.",
-          "<strong>AI Mobile Lead:</strong> Architected EarnIn's AI-assisted mobile development workflow: memory management, custom local CI tooling, emulator/simulator automation, and iOS/Android best practices. Adopted team-wide.",
-          '<strong>Cross-Team Alignment:</strong> Defined scope, timelines, and stakeholder alignment across multiple product initiatives; drove API contract definition across product, design, and backend teams.',
+          '<strong>EarnIn Card:</strong> Led three Android and four iOS engineers through launch. More than 600K people joined the waitlist, and Live Pay processed over 1M transactions after launch.',
+          '<strong>Account Activity:</strong> Owned the Android transaction history, from the ledger API contract and engineering design to the Jetpack Compose interface.',
+          '<strong>AI Mobile Lead:</strong> Built an AI-assisted workflow with persistent context, local CI checks and automated emulator and simulator runs. The entire mobile team adopted it.',
+          '<strong>Cross-Team Alignment:</strong> Set release scope and timelines with product and design, and defined API contracts with backend teams.',
         ],
       },
     ],
@@ -46,14 +44,13 @@ export const jobs: Job[] = [
   {
     company: 'eBay',
     location: 'San Jose, CA',
-    logo: 'https://logo.clearbit.com/ebay.com',
     descriptor: 'E-Commerce · Buyer Experience',
     tags: ['Java', 'Spring Boot', 'Jenkins', 'Grafana'],
     link: { label: 'ebay.com', url: 'https://www.ebay.com' },
     roles: [
       {
         title: 'Software Developer',
-        period: 'Sep 2021 - Aug 2022',
+        period: 'Sep 2021 – Aug 2022',
         bullets: [
           'Identified and resolved backend bugs across high-traffic Buyer Experience purchase flows.',
           'Assisted migration of legacy Spring services to Spring Boot, modernizing backend architecture.',

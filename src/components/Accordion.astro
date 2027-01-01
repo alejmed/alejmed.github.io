@@ -29,6 +29,7 @@ const chevronIcon = `<svg class="chevron" width="16" height="16" viewBox="0 0 16
     let animation: Animation | null = null;
 
     summary.addEventListener('click', (event) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       event.preventDefault();
       if (animation) { animation.cancel(); animation = null; }
 

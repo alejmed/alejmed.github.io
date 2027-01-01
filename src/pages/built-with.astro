@@ -45,13 +45,13 @@ const stack = [
     name: 'Astro',
     url: 'https://astro.build',
     role: 'Framework',
-    detail: 'Zero client-side JS by default. Pages pre-render at build time: no hydration, no bundle to ship.',
+    detail: 'Astro builds eight static pages. Small scripts handle project selection, navigation and the interactive sculpture.',
   },
   {
     name: 'TypeScript',
     url: 'https://www.typescriptlang.org',
     role: 'Language',
-    detail: 'Typed interfaces for every content type: Project, Job, Role, SkillGroup. Schema changes fail at build, not at runtime.',
+    detail: 'The homepage, résumé and detail pages share typed content. Astro checks the templates against those types.',
   },
   {
     name: 'CSS Custom Properties',
@@ -59,12 +59,7 @@ const stack = [
     role: 'Design system',
     detail: 'Hand-rolled design token layer: --bg, --surface, --text, --accent, --border, --shadow, --radius. No CSS-in-JS, no Tailwind config. One file, one source of truth.',
   },
-  {
-    name: 'GitHub Actions',
-    url: 'https://github.com/features/actions',
-    role: 'CI/CD',
-    detail: 'Push to main, get a deploy. Astro build runs in CI; broken builds don\'t ship.',
-  },
+
   {
     name: 'GitHub Pages',
     url: 'https://pages.github.com',
@@ -79,69 +74,36 @@ const decisions = [
     detail: 'OS preference sets the initial theme via an inline script before first paint, preventing any flash. Toggling writes to sessionStorage so the choice persists across page navigations within the same tab. Closing the tab clears sessionStorage and the OS preference takes over again on the next visit.',
   },
   {
-    label: 'WCAG AA contrast',
-    detail: '--text-muted tuned from #756f68 (4.39:1, failing) to #6b6460 (5.16:1, passing) against the light background at small text sizes.',
+    label: 'Interactive sculpture',
+    detail: 'A vertex shader sweeps a twisted ellipse along a trefoil knot. A fragment shader lights the strands. The sculpture redraws on demand and falls back to a static image when WebGL 2 is unavailable.',
   },
   {
     label: 'Reduced motion',
-    detail: 'prefers-reduced-motion disables blur/translate fade-ins, orb animations, and the pulsing dot. Transitions fall back to opacity only.',
+    detail: 'The sculpture stays still until you move it. With reduced motion enabled, it follows your input directly and the page skips smooth scrolling and transitions.',
   },
   {
-    label: 'Concentric border radii',
-    detail: 'Nested surfaces: outer radius = inner radius + padding. Mismatched radii on parent/child elements is the most common thing that makes interfaces feel cheap.',
-  },
-  {
-    label: 'Scale on press',
-    detail: 'scale: 0.96 on :active for all interactive elements. 0.96 is the ceiling; anything below 0.95 reads as exaggerated on desktop.',
-  },
-  {
-    label: 'Transition specificity',
-    detail: 'No transition: all. Every transition lists exact properties (background-color, border-color, scale) so layout changes are never accidentally animated.',
-  },
-  {
-    label: 'Focus visibility',
-    detail: ':focus-visible, not :focus. Keyboard users get a visible ring; mouse users don\'t. Two different interaction modes, two different states.',
-  },
-  {
-    label: 'Staggered hero',
-    detail: 'transition-delay set per element (0 / 100 / 200 / 300ms), not on a wrapper. Each semantic chunk animates independently so individual delays are meaningful.',
+    label: 'Local typography',
+    detail: 'A single variable font file serves all the weights on the page. The browser can load it directly from this site.',
   },
 ];
 
 const colorTokens = [
-  { name: '--bg',          light: '#f4f1eb', dark: '#0d0c0a',  label: 'Background' },
-  { name: '--surface',     light: '#fdfaf4', dark: '#171511',  label: 'Surface' },
-  { name: '--text',        light: '#1c1a16', dark: '#eee8de',  label: 'Text' },
-  { name: '--text-muted',  light: '#6b5f4e', dark: '#9e9285',  label: 'Text muted' },
-  { name: '--accent',      light: '#3b6e38', dark: '#72b86f',  label: 'Accent' },
-  { name: '--border',      light: '#e0d9ce', dark: '#282420',  label: 'Border' },
+  { name: '--bg',          light: '#f8f8fb', dark: '#0b0b0f',  label: 'Background' },
+  { name: '--surface',     light: '#ffffff', dark: '#141419',  label: 'Surface' },
+  { name: '--text',        light: '#15141b', dark: '#f7f7fa',  label: 'Text' },
+  { name: '--text-muted',  light: '#555461', dark: '#acacb9',  label: 'Text muted' },
+  { name: '--accent',      light: '#6044c3', dark: '#bba6ff',  label: 'Accent' },
+  { name: '--border',      light: '#dedde6', dark: '#28282f',  label: 'Border' },
 ];
 
 const typographyTokens = [
   {
-    family: 'Space Grotesk',
-    role: 'Headings',
-    specimens: [
-      { weight: 700, label: 'Bold — section headers, name' },
-      { weight: 600, label: 'SemiBold — card titles' },
-      { weight: 500, label: 'Medium — labels' },
-    ],
-  },
-  {
     family: 'Inter',
-    role: 'Body',
+    role: 'Headings and body',
     specimens: [
-      { weight: 400, label: 'Regular — body copy' },
-      { weight: 300, label: 'Light — detail text' },
-      { weight: 500, label: 'Medium — emphasis' },
-    ],
-  },
-  {
-    family: 'JetBrains Mono',
-    role: 'Monospace',
-    specimens: [
-      { weight: 400, label: 'Regular — code, token names' },
-      { weight: 700, label: 'Bold — skill names' },
+      { weight: 610, label: 'Display' },
+      { weight: 550, label: 'Controls' },
+      { weight: 400, label: 'Body' },
     ],
   },
 ];
@@ -151,7 +113,7 @@ const typographyTokens = [
   <div class="container page-content">
     <PageHeader
       title="How this site was built"
-      subtitle="This portfolio was scaffolded and iterated with Claude Code using the same AI development workflow I pioneered at EarnIn. The AI tools, tech stack, and specific engineering decisions are all documented here."
+      subtitle="I started this portfolio with Claude Code and used Codex for the redesign. Here’s how the site works."
     />
 
     <section class="intro fade-in">
@@ -169,7 +131,7 @@ const typographyTokens = [
     <div class="divider"></div>
 
     <!-- AI Workflow accordion -->
-    <Accordion title="AI workflow">
+    <Accordion title="Original AI workflow">
       <div class="ai-list">
         {aiSkills.map((item) => (
           <div class="ai-card">
@@ -243,8 +205,8 @@ const typographyTokens = [
           <div class="component-card">
             <p class="component-label">Buttons</p>
             <div class="component-row">
-              <button class="btn btn-primary">Primary</button>
-              <button class="btn btn-outline">Outline</button>
+              <span class="btn btn-primary">Primary</span>
+              <span class="btn btn-outline">Outline</span>
             </div>
           </div>
 
@@ -412,7 +374,7 @@ const typographyTokens = [
   }
 
   .ds-group-label {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -598,7 +560,7 @@ const typographyTokens = [
   }
 
   .stack-name {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 0.9rem;
     font-weight: 700;
     color: var(--text);
@@ -659,7 +621,7 @@ const typographyTokens = [
   }
 
   .decision-label {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 0.83rem;
     font-weight: 600;
     color: var(--text);

@@ -41,36 +41,23 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <!-- Theme init (prevents flash on first load) -->
     <ThemeInit />
 
-    <!-- GoatCounter analytics: create free account at goatcounter.com with code "alejmed" -->
     <script
+      is:inline
       data-goatcounter="https://alejmed.goatcounter.com/count"
       async
       src="//gc.zgo.at/count.js"></script>
   </head>
   <body>
-    <!-- Background texture -->
-    <div class="bg-texture" aria-hidden="true"></div>
-
-    <!-- Built with badge (hidden on the built-with page itself) -->
-    {!Astro.url.pathname.startsWith('/built-with') && (
-      <a href="/built-with" class="built-badge" aria-label="How this was built">{"{ }"}</a>
-    )}
-
+    <a class="skip" href="#main">Skip to content</a>
     <Nav />
-    <main>
-      <slot />
-    </main>
+    <main id="main"><slot /></main>
     <footer>
       <div class="container">
-        <p>
-          Alejandro Blanco &copy; {new Date().getFullYear()} · Built with <a
-            href="https://astro.build"
-            target="_blank"
-            rel="noopener">Astro</a
-          >
-        </p>
+        <span>© {new Date().getFullYear()} Alejandro Blanco</span>
+        <a href="/education/">Education</a>
+        <a href="/resume/">Web résumé</a>
+        <a href="/built-with/">Built with Astro</a>
       </div>
     </footer>
-
   </body>
 </html>

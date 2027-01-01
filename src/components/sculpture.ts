@@ -1,0 +1,149 @@
+// Sweep an elliptical, twisting bundle of fibers along a closed trefoil curve.
+const vertex = `#version 300 es
+uniform vec2 angle;
+out vec3 normal;
+out vec2 uv;
+out float depth;
+const float tau=6.2831853;
+vec3 knot(float t){
+  return vec3(sin(t)+2.*sin(2.*t),cos(t)-2.*cos(2.*t),-1.13*sin(3.*t));
+}
+mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+void main(){
+  int i=gl_VertexID;
+  uv=vec2(float(i/2)/320.,float(gl_InstanceID+i%2)/72.);
+  float t=uv.x*tau, v=uv.y*tau;
+  vec3 c=knot(t);
+  vec3 tangent=normalize(knot(t+.001)-knot(t-.001));
+  vec3 a=normalize(cross(tangent,vec3(0,0,1))), b=cross(tangent,a);
+  mat2 spin=turn(2.*t+0.4);
+  mat2x3 frame=mat2x3(a,b)*spin;
+  vec2 radii=vec2(.84,.54);
+  vec3 p=c+frame*(radii*vec2(cos(v),sin(v)));
+  normal=frame*(vec2(cos(v),sin(v))/radii);
+  p.yz=turn(angle.x)*p.yz;
+  normal.yz=turn(angle.x)*normal.yz;
+  p.xz=turn(angle.y)*p.xz;
+  normal.xz=turn(angle.y)*normal.xz;
+  p.xy=turn(-.38)*p.xy;
+  normal.xy=turn(-.38)*normal.xy;
+  depth=p.z;
+  // Keep the silhouette in frame even when the widest lobe faces the camera.
+  float centered = smoothstep(0.,.35,length(angle-vec2(.35,-.32)));
+  gl_Position=vec4(p.xy*.253+vec2(-.061,.035)*(1.-centered),-p.z*.15,1.);
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+in vec3 normal;
+in vec2 uv;
+in float depth;
+out vec4 color;
+void main(){
+  vec3 n=normalize(normal);
+  float strand=uv.y*56.;
+  float band=cos(strand*6.2831853);
+  float detail=1.-smoothstep(.18,.56,fwidth(strand));
+  float shine=pow(max(0.,dot(n,normalize(vec3(-.5,.7,1.)))),5.);
+  float rim=pow(1.-abs(n.z),2.);
+  float light=clamp(.5+.4*n.y-.16*n.x+.19*depth,0.,1.);
+  vec3 base=mix(vec3(.067,.019,.21),vec3(.39,.17,.98),light);
+  base=mix(base,vec3(.55,.59,1.),smoothstep(.3,1.,n.x*.6+n.y*.4+depth*.36));
+  base+=vec3(.55,.48,.39)*shine+vec3(.27,.24,.43)*rim;
+  base+=vec3(.24,.14,.08)*max(0.,sin(uv.x*18.849+uv.y*6.283)) * light;
+  float threads=.83+detail*(.30*band+.06*cos(2.*strand*6.283));
+  vec3 highlight=vec3(.29,.25,.31)*pow(max(0.,band),4.)*detail;
+  color=vec4(base*threads+highlight*(.36+light+shine),1.);
+}`;
+
+function renderer(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (!gl) return;
+  const program = gl.createProgram()!;
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);
+  const angle = gl.getUniformLocation(program, 'angle');
+  return (pitch: number, yaw: number) => {
+    const side = Math.min(1200, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)));
+    if (canvas.width !== side) {
+      canvas.width = canvas.height = side;
+      gl.viewport(0, 0, side, side);
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(angle, pitch, yaw);
+    // One strip per row, with two vertices at each of the 321 samples.
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 642, 72);
+  };
+}
+
+export function mount(studio: HTMLElement) {
+  const canvas = studio.querySelector('canvas')!;
+  const button = studio.querySelector('button')!;
+  const poster = studio.querySelector<HTMLElement>('.object')!;
+  const draw = renderer(canvas);
+  if (!draw) {
+    poster.classList.add('fallback');
+    return;
+  }
+  let x = 0.35,
+    y = -0.32,
+    targetX = x,
+    targetY = y;
+  let frame = 0,
+    last = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function render(time: number) {
+    const k = reduced.matches ? 1 : 1 - Math.exp(-Math.min(time - last, 50) / 75);
+    last = time;
+    x += (targetX - x) * k;
+    y += (targetY - y) * k;
+    draw!(x, y);
+    frame =
+      Math.abs(targetX - x) + Math.abs(targetY - y) > 0.001 ? requestAnimationFrame(render) : 0;
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+  canvas.hidden = button.hidden = false;
+  draw(x, y);
+  const observer = new ResizeObserver(schedule);
+  observer.observe(canvas);
+  canvas.addEventListener('webglcontextlost', () => {
+    cancelAnimationFrame(frame);
+    canvas.hidden = button.hidden = true;
+    observer.disconnect();
+    poster.classList.add('fallback');
+  });
+  let drag: { id: number; x: number; y: number } | undefined;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag?.id !== e.pointerId) return;
+    targetX += ((e.clientY - drag.y) * 5) / canvas.clientWidth;
+    targetY -= ((e.clientX - drag.x) * 5) / canvas.clientWidth;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    schedule();
+  });
+  canvas.addEventListener('lostpointercapture', () => {
+    drag = undefined;
+  });
+  button.addEventListener('click', () => {
+    targetY -= Math.PI / 4;
+    schedule();
+  });
+}

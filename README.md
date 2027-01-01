@@ -1,6 +1,6 @@
 # alejmed.github.io
 
-Personal portfolio site for Alejandro Medina, built with [Astro](https://astro.build) as a static site.
+Personal portfolio site for Alejandro Blanco, built with [Astro](https://astro.build) as a static site.
 
 ## Pages
 
@@ -14,9 +14,12 @@ npm run dev      # local dev server
 npm run build    # static build to dist/
 npm run check    # astro type check
 npm run format   # prettier
+CHROME_PATH=/path/to/chromium npm test  # build and check desktop and mobile flows
 ```
 
-`scripts/generate-pdf.mjs` renders the resume PDF (`public/resume.pdf`) with a local Chrome via puppeteer-core.
+All résumé downloads use the checked-in `public/resume.pdf`. The optional `scripts/generate-pdf.mjs` produces separate themed copies in `dist/`.
+
+The homepage uses a WebGL 2 sculpture with a still image fallback. Project illustrations are conceptual and contain no customer data. The smoke test uses Playwright route interception to serve built files in memory. It makes no external requests.
 
 ## Deploy
 

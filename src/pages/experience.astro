@@ -15,15 +15,6 @@ import { jobs } from '../data/experience';
             {/* Company header */}
             <div class="company-header">
               <div class="company-identity">
-                <img
-                  src={job.logo}
-                  alt={`${job.company} logo`}
-                  class="company-logo"
-                  width="44"
-                  height="44"
-                  loading="lazy"
-                  onerror="this.style.display='none'"
-                />
                 <div>
                   <h2 class="company-name">{job.company}</h2>
                   <p class="company-descriptor text-muted">{job.descriptor}</p>
@@ -118,23 +109,6 @@ import { jobs } from '../data/experience';
     gap: 0.875rem;
   }
 
-  .company-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    outline: 1px solid rgba(0, 0, 0, 0.08);
-    outline-offset: -1px;
-    object-fit: contain;
-    background: white;
-    padding: 4px;
-    flex-shrink: 0;
-  }
-
-  :global(html.dark) .company-logo {
-    outline-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.06);
-  }
-
   .company-name {
     font-size: 1.35rem;
     font-weight: 700;
@@ -214,7 +188,7 @@ import { jobs } from '../data/experience';
   }
 
   .role-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--accent);
