@@ -3,7 +3,7 @@ import DownloadIcon from '../components/icons/DownloadIcon.astro';
 import PageMeta from '../components/PageMeta.astro';
 import ThemeInit from '../components/ThemeInit.astro';
 import { currentTitle, jobs } from '../data/experience';
-import { skillGroups } from '../data/skills';
+import { skillGroups, skillText } from '../data/skills';
 import '../styles/global.css';
 import '../styles/resume.css';
 
@@ -105,7 +105,7 @@ const highlights = [
               skillGroups.map((group) => (
                 <div>
                   <dt>{group.category}</dt>
-                  <dd>{group.skills.join(', ')}</dd>
+                  <dd>{skillText(group)}</dd>
                 </div>
               ))
             }

@@ -6,6 +6,7 @@ import Layout from '../layouts/Layout.astro';
 import Contact from '../components/Contact.astro';
 import Work from '../components/Work.astro';
 import { currentTitle, jobs } from '../data/experience';
+import SkillIcons from '../components/SkillIcons.astro';
 import { skillGroups } from '../data/skills';
 import '../styles/home.css';
 const stats = [
@@ -152,11 +153,8 @@ const stats = [
         {
           skillGroups.map((group) => (
             <div class="skill">
-              <h3>
-                <Fragment set:html={group.icon} />
-                {group.category}
-              </h3>
-              <p>{group.skills.join('\u00a0· ')}</p>
+              <h3>{group.category}</h3>
+              <SkillIcons skills={group.skills} />
             </div>
           ))
         }
@@ -365,8 +363,7 @@ const stats = [
     margin-bottom: 32px;
     letter-spacing: -0.059em;
   }
-  .block h2 span,
-  .skill :global(svg) {
+  .block h2 span {
     color: var(--pop);
   }
   .more {
@@ -516,19 +513,31 @@ const stats = [
     }
   }
   .skill {
-    padding: 23px 0;
+    display: grid;
+    grid-template-columns: 124px 1fr;
+    gap: 8px;
+    padding: 24px 0;
   }
   .skill h3 {
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    /* Level with the middle of the logo tiles. */
+    align-self: start;
     display: flex;
     align-items: center;
-    gap: 12px;
-    color: var(--text);
-    font-size: 19px;
-    letter-spacing: -0.025em;
+    min-height: 56px;
   }
-  .skill p {
-    margin: 10px 0 0 32px;
-    text-wrap: balance;
+  @media (max-width: 1000px) {
+    .skill {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .skill h3 {
+      min-height: 0;
+      font-size: 19px;
+    }
   }
   #contact {
     text-align: center;

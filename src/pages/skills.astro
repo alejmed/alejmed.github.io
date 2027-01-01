@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import SkillIcons from '../components/SkillIcons.astro';
 import { skillGroups } from '../data/skills';
 ---
 
@@ -28,16 +29,7 @@ import { skillGroups } from '../data/skills';
               </div>
             </div>
             <div class="card-divider" />
-            <div class="pill-group">
-              {group.skills.map((s) => (
-                <span class="pill">{s}</span>
-              ))}
-            </div>
-            {i === 0 && (
-              <div class="watermark" aria-hidden="true">
-                <Fragment set:html={group.icon} />
-              </div>
-            )}
+            <SkillIcons skills={group.skills} />
           </div>
         ))
       }
@@ -111,31 +103,6 @@ import { skillGroups } from '../data/skills';
     height: 1px;
     background: var(--border);
     margin: 1.1rem 0 1rem;
-  }
-
-  /* ─── Pills ─── */
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  /* ─── Watermark ─── */
-  .watermark {
-    position: absolute;
-    right: 1.25rem;
-    bottom: 1rem;
-    width: 88px;
-    height: 88px;
-    color: var(--accent);
-    opacity: 0.06;
-    pointer-events: none;
-  }
-
-  .watermark :global(svg) {
-    width: 100%;
-    height: 100%;
-    stroke-width: 1.5;
   }
 
   @media (max-width: 760px) {

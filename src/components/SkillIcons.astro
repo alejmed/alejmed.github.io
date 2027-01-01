@@ -1,0 +1,60 @@
+---
+import type { Skill } from '../data/skills';
+interface Props {
+  skills: Skill[];
+}
+const { skills } = Astro.props;
+---
+
+<ul class="tools">
+  {
+    skills.map(({ name, note, logo }) => (
+      <li>
+        <span class="tile">
+          <img src={`/skills/${logo}.svg`} width="32" height="32" loading="lazy" alt="" />
+        </span>
+        <span>
+          {name}
+          {note && <small>{note}</small>}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+<style>
+  .tools {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    /* Six across when there is room, then as many as fit without crowding the labels. */
+    grid-template-columns: repeat(auto-fill, minmax(max(84px, 100% / 6), 1fr));
+    row-gap: 18px;
+  }
+  li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 9px;
+    text-align: center;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  /* Light in both themes: several of these logos vanish on a dark background. */
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: #fffdf7;
+    box-shadow: 0 0 0 1px #3d2c1218;
+  }
+  small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+</style>

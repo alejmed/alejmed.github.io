@@ -84,6 +84,13 @@ async function checkHome() {
   await desktop.keyboard.press('ArrowRight');
   assert.equal(await scenario.innerText(), 'Share the change');
 
+  // Every skill has a picture that loads, next to its name.
+  const tools = desktop.locator('#skills .tools li');
+  assert.ok((await tools.count()) > 20);
+  await tools.last().scrollIntoViewIfNeeded();
+  await tools.locator('img').evaluateAll((logos) => Promise.all(logos.map((img) => img.decode())));
+  assert.ok((await tools.allInnerTexts()).every((name) => name.trim()));
+
   // The label says what a click does, and changes once the job is open.
   const job = desktop.locator('#experience details').first();
   await job.getByText('Show details').click();
