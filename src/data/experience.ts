@@ -6,7 +6,6 @@ export interface CompanyLink {
 export interface Role {
   title: string;
   period: string;
-  bullets: string[];
 }
 
 export interface Job {
@@ -16,6 +15,7 @@ export interface Job {
   tags: string[];
   link: CompanyLink;
   roles: Role[];
+  bullets: string[];
 }
 
 export const jobs: Job[] = [
@@ -29,17 +29,15 @@ export const jobs: Job[] = [
       url: 'https://www.earnin.com',
     },
     roles: [
-      {
-        title: 'Senior Software Engineer',
-        period: 'Aug 2022 – Present',
-        bullets: [
-          'Led seven Android and iOS engineers through the EarnIn Card launch. The waitlist reached 600K+ signups and customers made 1M+ Live Pay transactions after launch.',
-          'Built MobileAgenticWorkflow, a shared AI harness for anyone contributing to Android or iOS at EarnIn. The entire mobile team adopted it.',
-          'Turned mobile engineering practices into reusable agent skills with persistent project context, local CI checks and automated tests on Android emulators and iOS simulators.',
-          'Added evals to check that models follow pull request templates, post reviews in Slack and generate review PDFs for feature launches and bug fixes.',
-          'Owned Account Activity on Android. Defined the ledger API contract with backend engineers and built the balance view, transaction filters and sorting in Jetpack Compose.',
-        ],
-      },
+      { title: 'Mobile Lead', period: 'Oct 2026 – Present' },
+      { title: 'Senior Software Engineer', period: 'Aug 2022 – Oct 2026' },
+    ],
+    bullets: [
+      'Led seven Android and iOS engineers through the EarnIn Card launch. The waitlist reached 600K+ signups and customers made 1M+ Live Pay transactions after launch.',
+      'Built MobileAgenticWorkflow, a shared AI harness for anyone contributing to Android or iOS at EarnIn. The entire mobile team adopted it.',
+      'Turned mobile engineering practices into reusable agent skills with persistent project context, local CI checks and automated tests on Android emulators and iOS simulators.',
+      'Added evals to check that models follow pull request templates, post reviews in Slack and generate review PDFs for feature launches and bug fixes.',
+      'Owned Account Activity on Android. Defined the ledger API contract with backend engineers and built the balance view, transaction filters and sorting in Jetpack Compose.',
     ],
   },
   {
@@ -48,16 +46,13 @@ export const jobs: Job[] = [
     descriptor: 'E-Commerce · Buyer Experience',
     tags: ['Java', 'Spring Boot', 'Jenkins', 'Grafana'],
     link: { label: 'ebay.com', url: 'https://www.ebay.com' },
-    roles: [
-      {
-        title: 'Software Developer',
-        period: 'Sep 2021 – Aug 2022',
-        bullets: [
-          'Fixed backend bugs in the purchase flows used by eBay buyers.',
-          'Helped migrate backend services from Spring to Spring Boot.',
-          'Updated Jenkins jobs for the migration and used Grafana to compare rollout metrics with their baselines.',
-        ],
-      },
+    roles: [{ title: 'Software Developer', period: 'Sep 2021 – Aug 2022' }],
+    bullets: [
+      'Fixed backend bugs in the purchase flows used by eBay buyers.',
+      'Helped migrate backend services from Spring to Spring Boot.',
+      'Updated Jenkins jobs for the migration and used Grafana to compare rollout metrics with their baselines.',
     ],
   },
 ];
+
+export const currentTitle = jobs[0].roles[0].title;

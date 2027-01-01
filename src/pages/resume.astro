@@ -1,6 +1,6 @@
 ---
 import DownloadIcon from '../components/icons/DownloadIcon.astro';
-import { jobs } from '../data/experience';
+import { currentTitle, jobs } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/global.css';
@@ -35,7 +35,7 @@ import '../styles/global.css';
         <header class="resume-header">
           <div>
             <h1 class="resume-name">Alejandro Blanco</h1>
-            <p class="resume-title">Senior Mobile Software Engineer</p>
+            <p class="resume-title">{currentTitle}</p>
           </div>
           <div class="resume-contact">
             <a href="mailto:alejmedina@duck.com">alejmedina@duck.com</a>
@@ -64,18 +64,16 @@ import '../styles/global.css';
                   <span class="job-descriptor">{job.descriptor}</span>
                 </div>
                 {job.roles.map((role) => (
-                  <div class="role">
-                    <div class="role-header">
-                      <span class="role-title">{role.title}</span>
-                      <span class="role-period">{role.period}</span>
-                    </div>
-                    <ul class="bullets">
-                      {role.bullets.map((b) => (
-                        <li><span set:html={b} /></li>
-                      ))}
-                    </ul>
+                  <div class="role-header">
+                    <span class="role-title">{role.title}</span>
+                    <span class="role-period">{role.period}</span>
                   </div>
                 ))}
+                <ul class="bullets">
+                  {job.bullets.map((b) => (
+                    <li><span set:html={b} /></li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
@@ -279,13 +277,12 @@ import '../styles/global.css';
     white-space: nowrap;
   }
 
-  .role { display: flex; flex-direction: column; gap: 0.5rem; }
-
   .role-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    gap: 0 1rem;
   }
 
   .role-title {
@@ -396,6 +393,7 @@ import '../styles/global.css';
     .resume { padding: 1.75rem 1.5rem; }
     .resume-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
     .resume-contact { text-align: left; }
+    .role-header { display: grid; }
     .job-header { flex-direction: column; gap: 0.1rem; }
     .skill-row { grid-template-columns: 90px 1fr; }
   }

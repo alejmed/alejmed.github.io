@@ -5,7 +5,7 @@ import Sculpture from '../components/Sculpture.astro';
 import Layout from '../layouts/Layout.astro';
 import Contact from '../components/Contact.astro';
 import Work from '../components/Work.astro';
-import { jobs } from '../data/experience';
+import { currentTitle, jobs } from '../data/experience';
 import { skillGroups } from '../data/skills';
 const stats = [
   ['1M+', 'Live Pay transactions', 'M3 16l6-6 4 4 8-9M14 5h7v7'],
@@ -23,11 +23,11 @@ const stats = [
 ];
 ---
 
-<Layout title="Alejandro Blanco | Senior Mobile Engineer">
+<Layout title={`Alejandro Blanco | ${currentTitle}`}>
   <div class="container">
     <section class="hero" aria-labelledby="name">
       <div class="intro">
-        <p class="role"><span></span>Senior Mobile Engineer</p>
+        <p class="role"><span></span>{currentTitle} at EarnIn</p>
         <h1 id="name">Alejandro<br />Blanco<span>.</span></h1>
         <p class="bio">
           I led the mobile launch of <strong>EarnIn Card</strong> and built an AI harness that helps engineers
@@ -90,33 +90,37 @@ const stats = [
       </div>
       <div>
         {
-          jobs.map((job) =>
-            job.roles.map((role) => (
-              <details>
-                <summary>
-                  <span class="years">{role.period}</span>
-                  <span class="company">{job.company}</span>
-                  <span>{role.title}</span>
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 12h16M12 4v16" />
-                  </svg>
-                </summary>
-                <ul>
-                  {role.bullets.map((bullet) => (
-                    <li set:html={bullet} />
+          jobs.map((job) => (
+            <details>
+              <summary>
+                <span class="company">{job.company}</span>
+                <span class="positions">
+                  {job.roles.map((role) => (
+                    <span class="position">
+                      <span>{role.title}</span>
+                      <span class="years">{role.period}</span>
+                    </span>
                   ))}
-                </ul>
-              </details>
-            ))
-          )
+                </span>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16M12 4v16" />
+                </svg>
+              </summary>
+              <ul>
+                {job.bullets.map((bullet) => (
+                  <li set:html={bullet} />
+                ))}
+              </ul>
+            </details>
+          ))
         }
         <a class="edu" href="/education/">
           <span class="years">2021</span>
@@ -377,6 +381,26 @@ const stats = [
     align-items: center;
     padding: 28px 0;
     list-style: none;
+  }
+  .positions {
+    display: grid;
+    gap: 7px;
+  }
+  .position {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 18px;
+  }
+  .position > :first-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+  @media (max-width: 520px) {
+    .position {
+      display: grid;
+    }
   }
   summary::-webkit-details-marker {
     display: none;

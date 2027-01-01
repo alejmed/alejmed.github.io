@@ -1,4 +1,5 @@
 ---
+import { currentTitle } from '../data/experience';
 import Nav from '../components/Nav.astro';
 import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/global.css';
@@ -10,7 +11,7 @@ interface Props {
 
 const {
   title,
-  description = 'Alejandro Blanco led the mobile launch of EarnIn Card and built MobileAgenticWorkflow, an AI harness for Android and iOS development.',
+  description = `Alejandro Blanco is ${currentTitle} at EarnIn. He led the mobile launch of EarnIn Card and built MobileAgenticWorkflow for Android and iOS developers.`,
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
