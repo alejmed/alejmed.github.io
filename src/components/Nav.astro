@@ -13,12 +13,16 @@ const page = Astro.url.pathname.split('/')[1];
 <nav aria-label="Main">
   <div class="container bar">
     <a class="logo" href="/" aria-label="Alejandro Blanco home">
-      <svg width="49" height="34" viewBox="0 0 52 36" fill="currentColor"
-        ><path
-          fill-rule="evenodd"
-          d="M0 33 17 3h7l3 30h-7l-.5-7H11l-4 7zm14-13h5l-.6-8zM27 3h14c12 0 13 11 6 15 7 5 2 15-7 15H30zm7 6 .6 6h6c5 0 5-6 0-6zm1.2 12 .6 6H40c5 0 5-6 0-6z"
-        ></path></svg
-      >
+      <svg width="42" height="36" viewBox="3 6 58 50" fill-rule="evenodd">
+        <path
+          class="a"
+          d="M29 56H22C10 56 3 48 3 37V25H13C23 25 29 32 29 42ZM21.5 48V42.5C21.5 36.5 17.5 32.5 10.5 32.5V37C10.5 44 14 48 21.5 48Z"
+        ></path>
+        <path
+          class="b"
+          d="M35 56V6H43V27C45 25.7 48 25 51 25H61V37C61 48 54 56 42 56ZM42.5 48C50 48 53.5 44 53.5 37V32.5C46.5 32.5 42.5 36.5 42.5 42.5Z"
+        ></path>
+      </svg>
     </a>
     <div id="links">
       {
@@ -133,11 +137,26 @@ const page = Astro.url.pathname.split('/')[1];
     justify-content: space-between;
   }
   .logo {
-    color: var(--text);
     height: 48px;
   }
-  .logo:hover {
-    color: var(--accent);
+  .logo svg {
+    overflow: visible;
+  }
+  /* Green leaf, light orange leaf. The two tokens trade places in the dark theme. */
+  .logo .a,
+  :global(html.dark) .logo .b {
+    fill: var(--accent);
+  }
+  .logo .b,
+  :global(html.dark) .logo .a {
+    fill: var(--pop);
+  }
+  .logo .a {
+    transform-origin: 29px 56px;
+    transition: transform 0.24s;
+  }
+  .logo:hover .a {
+    transform: rotate(-7deg);
   }
   #links {
     gap: 36px;
@@ -194,7 +213,7 @@ const page = Astro.url.pathname.split('/')[1];
       margin-right: -9px;
     }
     .logo svg {
-      width: 42px;
+      width: 37px;
     }
     #links {
       display: none;
