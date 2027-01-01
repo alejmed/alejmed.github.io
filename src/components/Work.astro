@@ -5,76 +5,99 @@ import ProjectBackdrop from './ProjectBackdrop.astro';
 import { projects } from '../data/projects';
 interface Props {
   heading?: 'h2' | 'h3';
+  /** Show every project and let scroll-motion.ts stack them, instead of switching with tabs. */
+  scroll?: boolean;
 }
-const { heading: Heading = 'h3' } = Astro.props;
+const { heading: Heading = 'h3', scroll = false } = Astro.props;
 ---
 
-<div class="work">
-  <div class="choices" role="group" aria-label="Select a project" hidden>
-    {
-      projects.map((p, i) => (
-        <button aria-pressed={i === 0} aria-controls={p.id}>
-          {p.tab ?? p.name}
-        </button>
-      ))
-    }
+<div class="work" data-tabs={scroll ? undefined : ''}>
+  <div class="work-heading">
+    <slot />
+    <div
+      class="choices"
+      role="group"
+      aria-label={scroll ? 'Jump to a project' : 'Select a project'}
+      hidden
+    >
+      {
+        projects.map((p, i) => (
+          <button aria-pressed={scroll ? undefined : i === 0} aria-controls={p.id}>
+            {p.tab ?? p.name}
+          </button>
+        ))
+      }
+    </div>
   </div>
   {
     projects.map((p) => (
-      <article id={p.id} aria-labelledby={p.id + '-title'}>
-        <div class="story">
-          <p class="section-label">EarnIn &nbsp; / &nbsp; {p.role}</p>
-          <Heading class="title" id={p.id + '-title'}>
-            {p.name}
-          </Heading>
-          <p>{p.description}</p>
-          <p>{p.outcome}</p>
-          <ul>
-            {p.tags.map((tag) => (
-              <li>{tag}</li>
-            ))}
-          </ul>
+      <>
+        {scroll && <div class="marker" />}
+        <div class="panel">
+          <article id={p.id} aria-labelledby={p.id + '-title'}>
+            <div class="story">
+              <p class="section-label">EarnIn &nbsp; / &nbsp; {p.role}</p>
+              <Heading class="title" id={p.id + '-title'}>
+                <span class="rise">{p.name}</span>
+              </Heading>
+              <p>{p.description}</p>
+              <p>{p.outcome}</p>
+              <ul>
+                {p.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </div>
+            <div
+              class:list={['art', p.id]}
+              aria-hidden={p.id === 'earnin-card' ? 'true' : undefined}
+            >
+              {p.id === 'earnin-card' && <ProjectBackdrop />}
+              {p.id === 'earnin-card' && (
+                <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
+              )}
+              {p.id === 'account-activity' && <AccountActivity />}
+              {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
+            </div>
+          </article>
         </div>
-        <div class:list={['art', p.id]} aria-hidden={p.id === 'earnin-card' ? 'true' : undefined}>
-          {p.id === 'earnin-card' && <ProjectBackdrop />}
-          {p.id === 'earnin-card' && (
-            <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
-          )}
-          {p.id === 'account-activity' && <AccountActivity />}
-          {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
-        </div>
-      </article>
+      </>
     ))
   }
 </div>
 <script>
-  const choices = document.querySelector<HTMLElement>('.choices')!;
-  const buttons = [...choices.querySelectorAll('button')];
-  const panels = document.querySelectorAll<HTMLElement>('.work article');
-  function select(index: number) {
+  const tabs = document.querySelector<HTMLElement>('.work[data-tabs]');
+  if (tabs) mountTabs(tabs);
+
+  function mountTabs(work: HTMLElement) {
+    const choices = work.querySelector<HTMLElement>('.choices')!;
+    const buttons = [...choices.querySelectorAll('button')];
+    const panels = work.querySelectorAll<HTMLElement>('article');
+    function select(index: number) {
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index));
+        panels[i].hidden = i !== index;
+      });
+    }
+    choices.hidden = false;
+    select(
+      Math.max(
+        0,
+        buttons.findIndex((b) => '#' + b.getAttribute('aria-controls') === location.hash)
+      )
+    );
     buttons.forEach((button, i) => {
-      button.setAttribute('aria-pressed', String(i === index));
-      panels[i].hidden = i !== index;
+      button.addEventListener('click', () => select(i));
+      button.addEventListener('keydown', (event) => {
+        const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+        if (!direction) return;
+        event.preventDefault();
+        const next = (i + direction + buttons.length) % buttons.length;
+        buttons[next].focus();
+        select(next);
+      });
     });
   }
-  choices.hidden = false;
-  select(
-    Math.max(
-      0,
-      buttons.findIndex((b) => '#' + b.getAttribute('aria-controls') === location.hash)
-    )
-  );
-  buttons.forEach((button, i) => {
-    button.addEventListener('click', () => select(i));
-    button.addEventListener('keydown', (event) => {
-      const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-      if (!direction) return;
-      event.preventDefault();
-      const next = (i + direction + buttons.length) % buttons.length;
-      buttons[next].focus();
-      select(next);
-    });
-  });
 </script>
 <style>
   .choices:not([hidden]) {
@@ -101,7 +124,7 @@ const { heading: Heading = 'h3' } = Astro.props;
   button:hover {
     color: var(--text);
   }
-  button[aria-pressed='true'] {
+  button:is([aria-pressed='true'], [aria-current='true']) {
     color: var(--bg);
     background: var(--text);
   }

@@ -92,23 +92,32 @@ export function mount(studio: HTMLElement) {
   const button = studio.querySelector('button')!;
   const poster = studio.querySelector<HTMLElement>('.object')!;
   const draw = renderer(canvas);
-  if (!draw) {
-    poster.classList.add('fallback');
-    return;
-  }
   let x = 0.35,
     y = -0.32,
     targetX = x,
     targetY = y;
   let frame = 0,
     last = 0;
+  const paint = () => draw?.(x + turn * 0.55, y + turn * 1.65);
+  // The homepage reports how far the hero has scrolled, from 0 to 1.
+  let turn = 0;
+  const turnPoster = () => (poster.style.rotate = turn * 38 + 'deg');
+  studio.addEventListener('turn', (event) => {
+    turn = (event as CustomEvent<number>).detail;
+    if (canvas.hidden) turnPoster();
+    else if (!frame) paint();
+  });
+  if (!draw) {
+    poster.classList.add('fallback');
+    return;
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function render(time: number) {
     const k = reduced.matches ? 1 : 1 - Math.exp(-Math.min(time - last, 50) / 75);
     last = time;
     x += (targetX - x) * k;
     y += (targetY - y) * k;
-    draw!(x, y);
+    paint();
     frame =
       Math.abs(targetX - x) + Math.abs(targetY - y) > 0.001 ? requestAnimationFrame(render) : 0;
   }
@@ -116,7 +125,7 @@ export function mount(studio: HTMLElement) {
     if (!frame) frame = requestAnimationFrame(render);
   }
   canvas.hidden = button.hidden = false;
-  draw(x, y);
+  paint();
   const observer = new ResizeObserver(schedule);
   observer.observe(canvas);
   canvas.addEventListener('webglcontextlost', () => {
@@ -124,6 +133,7 @@ export function mount(studio: HTMLElement) {
     canvas.hidden = button.hidden = true;
     observer.disconnect();
     poster.classList.add('fallback');
+    turnPoster();
   });
   let drag: { id: number; x: number; y: number } | undefined;
   canvas.addEventListener('pointerdown', (e) => {

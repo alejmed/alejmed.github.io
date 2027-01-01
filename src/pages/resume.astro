@@ -80,16 +80,18 @@ const highlights = [
                   <span>{job.location}</span>
                 </div>
                 {job.roles.map((role) => (
-                  <div class="line">
-                    <strong>{role.title}</strong>
-                    <span>{role.period}</span>
-                  </div>
+                  <>
+                    <div class="line">
+                      <strong>{role.title}</strong>
+                      <span>{role.period}</span>
+                    </div>
+                    <ul>
+                      {role.bullets.map((bullet) => (
+                        <li set:html={bullet} />
+                      ))}
+                    </ul>
+                  </>
                 ))}
-                <ul>
-                  {job.bullets.map((bullet) => (
-                    <li set:html={bullet} />
-                  ))}
-                </ul>
               </div>
             ))
           }

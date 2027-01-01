@@ -55,18 +55,20 @@ import { jobs } from '../data/experience';
 
             <div class="roles-divider" />
 
+            {job.impact && <p class="impact">{job.impact}</p>}
             {job.roles.map((role) => (
-              <div class="role-meta">
-                <span class="role-title">{role.title}</span>
-                <span class="role-period text-muted">{role.period}</span>
+              <div class="role">
+                <div class="role-meta">
+                  <h3 class="role-title">{role.title}</h3>
+                  <span class="role-period text-muted">{role.period}</span>
+                </div>
+                <ul class="bullets">
+                  {role.bullets.map((b) => (
+                    <li set:html={b} />
+                  ))}
+                </ul>
               </div>
             ))}
-            {job.impact && <p class="impact">{job.impact}</p>}
-            <ul class="bullets">
-              {job.bullets.map((b) => (
-                <li set:html={b} />
-              ))}
-            </ul>
           </div>
         ))
       }
@@ -174,6 +176,10 @@ import { jobs } from '../data/experience';
   }
 
   /* ─── Roles ─── */
+  .role + .role {
+    margin-top: 1.5rem;
+  }
+
   .role-meta {
     display: flex;
     flex-wrap: wrap;
@@ -195,7 +201,7 @@ import { jobs } from '../data/experience';
   }
 
   .impact {
-    margin: 1rem 0;
+    margin-bottom: 1.25rem;
     font-weight: 520;
   }
 

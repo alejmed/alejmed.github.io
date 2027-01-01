@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const errors = [];
 
-async function openSite(width, height, options = {}) {
+async function openSite(width, height, options = {}, path = '/') {
   const context = await browser.newContext({
     viewport: { width, height },
     colorScheme: 'dark',
@@ -16,12 +16,12 @@ async function openSite(width, height, options = {}) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   page.on('pageerror', (err) => errors.push(err.message));
-  await page.goto(origin);
+  await page.goto(origin + path);
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
 
-try {
+async function checkHome() {
   const desktop = await openSite(1280, 800);
   const stats = await desktop.locator('.stats').boundingBox();
   assert.ok(stats.y + stats.height <= 800, 'Career highlights fit on the first screen');
@@ -44,7 +44,24 @@ try {
   await card.scrollIntoViewIfNeeded();
   await card.locator('img').evaluate((image) => image.decode());
   assert.doesNotMatch(await card.innerText(), /live\s*pay/i);
-  await desktop.locator('.choices button').nth(1).click();
+
+  // Each project settles under the heading, and the next one covers it.
+  const settled = (id) =>
+    desktop.waitForFunction((id) => {
+      const top = document.getElementById(id).getBoundingClientRect().top;
+      const pin = document.querySelector('.work-heading').getBoundingClientRect().bottom;
+      return Math.abs(top - pin) < 2;
+    }, id);
+  const choices = desktop.locator('.choices button');
+  assert.equal(await desktop.locator('.work article:visible').count(), 3);
+  await choices.nth(2).click();
+  await settled('ai-workflow');
+  assert.equal(await choices.nth(2).getAttribute('aria-current'), 'true');
+  await choices.nth(2).focus();
+  await desktop.keyboard.press('ArrowLeft');
+  await settled('account-activity');
+  assert.equal(await choices.nth(1).getAttribute('aria-current'), 'true');
+
   const ledger = desktop.locator('#account-activity');
   const filter = ledger.getByLabel('Filter transactions');
   const sort = ledger.getByLabel('Sort transactions');
@@ -70,10 +87,22 @@ try {
   assert.equal(await filter.inputValue(), 'pending');
   await filter.selectOption('all');
   await sort.selectOption('newest');
-  await desktop.locator('.choices button').nth(1).focus();
-  await desktop.keyboard.press('ArrowRight');
-  await desktop.locator('#ai-workflow').waitFor();
-  assert.equal(await desktop.locator('.work article:visible').count(), 1);
+  // Tabbing back into a covered project brings it forward.
+  await choices.nth(2).click();
+  await settled('ai-workflow');
+  await desktop.locator('#ai-workflow input').first().focus();
+  await desktop.keyboard.press('Shift+Tab');
+  assert.ok(
+    await ledger.locator('.expand').evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      return button.contains(
+        document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      );
+    }),
+    'The focused control is not hidden behind the next project'
+  );
+  await choices.nth(2).click();
+  await settled('ai-workflow');
   assert.equal(await desktop.locator('#ai-workflow-title').innerText(), 'MobileAgenticWorkflow');
   const scenario = desktop.locator('#ai-workflow section:visible h4');
   assert.equal(await scenario.innerText(), 'Show a card refund');
@@ -88,7 +117,56 @@ try {
     await desktop.locator('.contact a').first().getAttribute('href'),
     'mailto:alejmedina@duck.com'
   );
+}
 
+async function checkProjectTabs() {
+  const page = await openSite(1280, 800, {}, '/projects/');
+  const tabs = page.locator('.choices button');
+  assert.equal(await page.locator('.work article:visible').count(), 1);
+  await tabs.nth(1).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.locator('#ai-workflow').waitFor();
+  assert.equal(await page.locator('.work article:visible').count(), 1);
+}
+
+async function checkSectionLinks() {
+  // The pinned projects change the page height, so links from other pages must still land.
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ]) {
+    for (const id of ['work', 'experience', 'skills']) {
+      const page = await openSite(width, height, {}, '/#' + id);
+      await page.waitForFunction((id) => {
+        const top = document.getElementById(id).getBoundingClientRect().top;
+        return Math.abs(top - document.querySelector('nav').offsetHeight) < 3;
+      }, id);
+      await page.context().close();
+    }
+  }
+}
+
+async function checkReducedMotion() {
+  const page = await openSite(1280, 800, { reducedMotion: 'reduce' });
+  const moved = () =>
+    page
+      .locator('.panel, .panel .rise, .story > *, .skill, .stats > div, #contact .rise')
+      .evaluateAll(
+        (nodes) =>
+          nodes.filter((node) => {
+            const style = getComputedStyle(node);
+            const at = new DOMMatrix(style.transform);
+            return style.opacity !== '1' || !at.isIdentity;
+          }).length
+      );
+  assert.equal(await page.locator('.deck').count(), 0);
+  assert.equal(await moved(), 0);
+  await page.evaluate(() => scrollTo(0, 1500));
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
+  assert.equal(await moved(), 0);
+}
+
+async function checkPhone() {
   const phone = await openSite(390, 844, { reducedMotion: 'reduce', colorScheme: 'light' });
   await phone.locator('.menu').click();
   await phone.keyboard.press('Escape');
@@ -135,7 +213,9 @@ try {
     ['/resume-portfolio.pdf', '%PDF-'],
   ]);
   assert.match(await phone.locator('.resume').innerText(), /MobileAgenticWorkflow/);
+}
 
+async function checkWithoutJavaScript() {
   const basic = await openSite(320, 660, { javaScriptEnabled: false });
   assert.equal(await basic.locator('.work article:visible').count(), 3);
   assert.ok(await basic.locator('.studio img').isVisible());
@@ -154,8 +234,21 @@ try {
       step + ' should stay readable at 320px'
     );
   }
+}
+
+try {
+  await Promise.all([
+    checkHome(),
+    checkProjectTabs(),
+    checkSectionLinks(),
+    checkReducedMotion(),
+    checkPhone(),
+    checkWithoutJavaScript(),
+  ]);
   assert.deepEqual(errors, []);
-  console.log('Passed desktop, phone and JavaScript-disabled portfolio checks.');
+  console.log(
+    'Passed desktop, scroll, section link, reduced motion, phone and JavaScript-disabled checks.'
+  );
 } finally {
   await browser.close();
 }

@@ -23,12 +23,10 @@ The main Resume link downloads the recruiter edition. The résumé page also off
 
 Run `CHROME_PATH=/path/to/chromium npm run resumes` after changing the résumé. It builds the site, prints both US Letter editions locally, and checks that each fits one page before writing `resume.pdf` and `resume-portfolio.pdf` to `public/` and `dist/`. Commit the two files in `public/` with the source changes. Ordinary builds use the checked-in PDFs.
 
-The older `scripts/generate-pdf.mjs` writes separate light and dark samples in `dist/` from its own template.
-
 ## Artwork and tests
 
-The homepage uses a WebGL 2 sculpture with a still image fallback. The [EarnIn Card image](https://www.earnin.com/_next/static/media/earnin-card.075dcd28.png) comes from [EarnIn’s product page](https://www.earnin.com/get-live-pay-on-earnin-card). The Account Activity transactions and the interactive MobileAgenticWorkflow example are illustrative. They use no customer data or internal templates. The merchant and bank logos in the sample history are local SVGs from [Simple Icons](https://simpleicons.org/). The smoke test uses Playwright route interception to serve built files in memory. It makes no external requests.
+The homepage uses a WebGL 2 sculpture with a still image fallback. `src/components/scroll-motion.ts` stacks the projects and moves the artwork with the scroll position. It turns itself off for visitors who prefer reduced motion and for printing. The [EarnIn Card image](https://www.earnin.com/_next/static/media/earnin-card.075dcd28.png) comes from [EarnIn’s product page](https://www.earnin.com/get-live-pay-on-earnin-card). The Account Activity transactions and the interactive MobileAgenticWorkflow example are illustrative. They use no customer data or internal templates. The merchant and bank logos in the sample history are local SVGs from [Simple Icons](https://simpleicons.org/). The smoke test uses Playwright route interception to serve built files in memory. It makes no external requests.
 
 ## Deploy
 
-GitHub Actions workflows were removed (no paid Actions minutes), so the site is not auto-deployed. Build locally and publish `dist/` by hand when needed.
+GitHub Actions workflows were removed (no paid Actions minutes), so the site is not auto-deployed. GitHub Pages serves the `gh-pages` branch. To publish, run `npm test`, then commit the contents of `dist/` to `gh-pages` and keep its `.nojekyll` file.
