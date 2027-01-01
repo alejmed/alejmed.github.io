@@ -78,11 +78,11 @@ async function checkHome() {
   await sort.selectOption('newest');
   assert.equal(await desktop.locator('#ai-workflow-title').innerText(), 'MobileAgenticWorkflow');
   const scenario = desktop.locator('#ai-workflow section:visible h4');
-  assert.equal(await scenario.innerText(), 'Show a card refund');
+  assert.equal(await scenario.innerText(), 'One ride, two charges?');
   await desktop.locator('#ai-workflow').getByText('Test', { exact: true }).click();
-  assert.equal(await scenario.innerText(), 'Check both platforms');
+  assert.equal(await scenario.innerText(), 'Two rides, same fare');
   await desktop.keyboard.press('ArrowRight');
-  assert.equal(await scenario.innerText(), 'Share the change');
+  assert.equal(await scenario.innerText(), 'A question for review');
 
   // Every skill has a picture that loads, next to its name.
   const tools = desktop.locator('#skills .tools li');
@@ -117,17 +117,30 @@ async function checkWorkflow() {
     await workflow.locator('section:visible').getByText(task, { exact: true }).waitFor();
     assert.equal((await next.innerText()).trim(), label);
   };
-  await shows('Show a card refund', 'Next: Test');
-  await next.click();
-  await shows('Check both platforms', 'Next: Review');
-  await next.click();
-  await shows('Share the change', 'Start again');
-  await next.click();
-  await shows('Show a card refund', 'Next: Test');
-  await workflow.getByText('Review', { exact: true }).click();
-  await shows('Share the change', 'Start again');
+  await shows('One ride, two charges?', 'Next: Test');
+  const amounts = workflow.locator('.fare:visible b');
+  assert.deepEqual(await amounts.allTextContents(), ['−$21.80', '−$25.80']);
+  await workflow.locator('.compare').getByText('After', { exact: true }).click();
+  assert.deepEqual(await amounts.allTextContents(), ['−$25.80']);
   await page.keyboard.press('ArrowLeft');
-  await shows('Check both platforms', 'Next: Review');
+  assert.equal(await amounts.count(), 2);
+  await page.keyboard.press('ArrowRight');
+  await shows('One ride, two charges?', 'Next: Test');
+  await next.click();
+  await shows('Two rides, same fare', 'Next: Review');
+  assert.deepEqual(
+    (await workflow.locator('tbody td').allInnerTexts()).map((text) => text.trim()),
+    ['2 rides', '1 ride', '1 ride', '2 rides']
+  );
+  await next.click();
+  await shows('A question for review', 'Start again');
+  await next.click();
+  await shows('One ride, two charges?', 'Next: Test');
+  assert.equal(await amounts.count(), 2, 'Restart restores the duplicate');
+  await workflow.getByText('Review', { exact: true }).click();
+  await shows('A question for review', 'Start again');
+  await page.keyboard.press('ArrowLeft');
+  await shows('Two rides, same fare', 'Next: Review');
 }
 
 async function checkProjectTabs() {
@@ -266,7 +279,13 @@ async function checkWithoutJavaScript() {
   const workflow = basic.locator('#ai-workflow .harness');
   for (const step of ['Build', 'Test', 'Review']) {
     await workflow.getByText(step, { exact: true }).click();
-    const text = workflow.locator('label, section:visible :is(p, dt, dd)');
+    if (step === 'Build') {
+      await workflow.locator('.compare').getByText('After', { exact: true }).click();
+      assert.equal(await workflow.locator('.fare:visible').count(), 1);
+    }
+    const text = workflow.locator(
+      'label:visible, section:visible :is(p, th, td, small, b, strong)'
+    );
     assert.ok(
       await text.evaluateAll((nodes) =>
         nodes.every(

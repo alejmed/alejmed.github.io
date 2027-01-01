@@ -3,46 +3,48 @@ interface Props {
   heading: 'h3' | 'h4';
 }
 const { heading: Heading } = Astro.props;
+// Run both matching rules on sample data at build time. A posted fare supersedes
+// a pending one only when the two entries share a key.
+const pending = { merchant: 'Uber', amount: 2180, authorizationId: 'a' };
+const posted = { ...pending, amount: 2580 };
+const secondRide = { ...pending, authorizationId: 'b' };
+const cases = [
+  { name: '1 ride + tip', entries: [pending, posted], expected: 1 },
+  { name: '2 × $21.80', entries: [pending, secondRide], expected: 2 },
+];
+const rules = [
+  (entry: typeof pending) => entry.merchant + ':' + entry.amount,
+  (entry: typeof pending) => entry.authorizationId,
+];
 const skills = [
   {
     label: 'Build',
     icon: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
-    task: 'Show a card refund',
-    action: 'Reuse the purchase row in Account Activity and show the refund as money coming in.',
-    rows: [
-      ['Purchase', '−$24.95'],
-      ['Refund', '+$24.95'],
-    ],
+    task: 'One ride, two charges?',
+    action:
+      'A $4 tip makes one ride appear twice. The agent matches the final fare to the pending charge by authorization ID.',
   },
   {
     label: 'Test',
     icon: 'M9 3h6m-5 0v6L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2L14 9V3M8 13h8',
-    task: 'Check both platforms',
+    task: 'Two rides, same fare',
     action:
-      'Run local tests to verify that the same refund appears as a credit on Android and iOS.',
-    rows: [
-      ['Android emulator', '+$24.95'],
-      ['iOS simulator', '+$24.95'],
-    ],
+      'Two $21.80 rides can look like one. The agent tests both cases on Android and iOS using the same sample data.',
   },
   {
     label: 'Review',
     icon: 'M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm12 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 8v8m12 0v-6a4 4 0 0 0-4-4h-2m2.5-3-3 3 3 3',
-    task: 'Share the change',
+    task: 'A question for review',
     action:
-      'Open a pull request using the team’s template and prepare the refund for launch review.',
-    rows: [
-      ['Code review', 'Slack'],
-      ['Launch summary', 'PDF'],
-    ],
+      'The agent adds both tests to the pull request and asks a reviewer to check one assumption. Does the ID change after a tip?',
   },
 ];
 ---
 
 <fieldset class="harness">
-  <legend>Example workflow for a card refund</legend>
+  <legend>Example agent workflow for a duplicate ride in Account Activity</legend>
   {
-    skills.map(({ label, icon, task, action, rows }, i) => (
+    skills.map(({ label, icon, task, action }, i) => (
       <>
         <input
           id={'skill-' + i}
@@ -68,14 +70,85 @@ const skills = [
         <section id={'scenario-' + i}>
           <Heading class="task">{task}</Heading>
           <p>{action}</p>
-          <dl>
-            {rows.map(([key, value]) => (
-              <div>
-                <dt>{key}</dt>
-                <dd class:list={{ credit: value.startsWith('+') }}>{value}</dd>
+          {label === 'Build' && (
+            <div class="example activity">
+              <div class="bar">
+                <strong>
+                  Sample<span> activity</span>
+                </strong>
+                <fieldset class="compare">
+                  <legend>Compare the agent’s fix</legend>
+                  {['Before', 'After'].map((state, index) => (
+                    <>
+                      <input type="radio" name="fare" id={'fare-' + index} checked={index === 0} />
+                      <label for={'fare-' + index}>{state}</label>
+                    </>
+                  ))}
+                </fieldset>
               </div>
-            ))}
-          </dl>
+              {[pending, posted].map((entry) => (
+                <div class:list={['fare', { pending: entry === pending }]}>
+                  <img src="/merchants/uber.svg" width="40" height="40" alt="" />
+                  <div>
+                    <strong>{entry.merchant}</strong>
+                    <small>{entry === pending ? 'Pending' : 'Posted · $4 tip'}</small>
+                  </div>
+                  <b>−${(entry.amount / 100).toFixed(2)}</b>
+                </div>
+              ))}
+              <div class="resolved">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12 4 4 10-10" />
+                </svg>
+                $21.80 fare + $4 tip
+              </div>
+            </div>
+          )}
+          {label === 'Test' && (
+            <div class="example">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">Before</th>
+                    <th scope="col">After</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cases.map(({ name, entries, expected }) => (
+                    <tr>
+                      <th scope="row">{name}</th>
+                      {rules.map((key) => {
+                        const count = new Set(entries.map(key)).size;
+                        const pass = count === expected;
+                        return (
+                          <td class:list={{ failed: !pass }}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d={pass ? 'm5 12 4 4 10-10' : 'm6 6 12 12M6 18 18 6'} />
+                            </svg>
+                            {count === 1 ? '1 ride' : count + ' rides'}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {label === 'Review' && (
+            <div class="example review">
+              <div class="bar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={icon} />
+                </svg>
+                <strong>Sample pull request</strong>
+              </div>
+              <strong>Keep one entry per ride</strong>
+              <code class="removed">− match(merchant, amount)</code>
+              <code class="added">+ match(authorizationId)</code>
+            </div>
+          )}
         </section>
       </>
     ))
@@ -95,7 +168,7 @@ const skills = [
 </fieldset>
 <script>
   for (const harness of document.querySelectorAll<HTMLElement>('.harness')) {
-    const steps = [...harness.querySelectorAll('input')];
+    const steps = [...harness.querySelectorAll<HTMLInputElement>(':scope > input')];
     const button = harness.querySelector('button')!;
     const name = button.querySelector('span')!;
     const next = () => (steps.findIndex((step) => step.checked) + 1) % steps.length;
@@ -105,7 +178,9 @@ const skills = [
     };
     harness.addEventListener('change', update);
     button.addEventListener('click', () => {
-      steps[next()].checked = true;
+      const i = next();
+      steps[i].checked = true;
+      if (i === 0) harness.querySelector<HTMLInputElement>('#fare-0')!.checked = true;
       update();
     });
     update();
@@ -140,7 +215,7 @@ const skills = [
     border: 1px solid #c3cda5;
     border-radius: 99px;
   }
-  label {
+  .harness > label {
     grid-area: 1/2;
     position: relative;
     display: flex;
@@ -158,11 +233,11 @@ const skills = [
       color 0.2s,
       background-color 0.2s;
   }
-  label:first-of-type {
+  .harness > label:first-of-type {
     grid-column: 1;
     margin-left: 5px;
   }
-  label:last-of-type {
+  .harness > label:last-of-type {
     grid-column: 3;
     margin-right: 5px;
   }
@@ -179,7 +254,7 @@ const skills = [
       background: var(--active);
     }
   }
-  input:checked + label {
+  .harness > input:checked + label {
     color: white;
     background: var(--active);
   }
@@ -223,7 +298,7 @@ const skills = [
     visibility: hidden;
     display: flex;
     flex-direction: column;
-    margin-top: clamp(24px, 6cqw, 36px);
+    margin-top: clamp(18px, 4cqw, 26px);
   }
   input:checked + label + section {
     visibility: visible;
@@ -236,40 +311,180 @@ const skills = [
   }
   p {
     color: #514838;
-    font-size: clamp(16px, 3.4cqw, 19px);
+    font-size: clamp(16px, 3.2cqw, 18px);
     line-height: 1.45;
-    margin: 10px auto clamp(18px, 4.5cqw, 26px);
-    max-width: 36ch;
+    margin: 10px auto clamp(16px, 3.5cqw, 20px);
+    max-width: 43ch;
     text-wrap: balance;
   }
-  dl {
+  .example {
+    --inset: clamp(12px, 3.8cqw, 22px);
+    --row: clamp(60px, 12cqw, 70px);
+    --line: 1px solid #ebe8d9;
+    --good: #126244;
     margin-top: auto;
     text-align: left;
     background: white;
     border: 1px solid #dcdfc6;
     border-radius: 18px;
-    padding: 0 clamp(14px, 4cqw, 24px);
+    padding-inline: var(--inset);
     box-shadow: 0 6px 20px #3d2c120a;
-    font-size: clamp(16px, 3.5cqw, 19px);
-    font-weight: 540;
+    font-size: clamp(16px, 3.4cqw, 18px);
     line-height: 1.35;
-  }
-  dl div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    min-height: clamp(52px, 11cqw, 62px);
-  }
-  dl div + div {
-    border-top: 1px solid #ebe8d9;
-  }
-  dd {
-    font-weight: 650;
     font-variant-numeric: tabular-nums;
   }
-  .credit {
-    color: #006c48;
+  .example svg {
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bar,
+  .fare,
+  .resolved {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: var(--row);
+  }
+  .bar {
+    min-height: 56px;
+    font-size: 16px;
+  }
+  .compare {
+    display: flex;
+    border: none;
+    margin-left: auto;
+    background: #f1f2e9;
+    border-radius: 12px;
+  }
+  .compare label {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: clamp(8px, 2.4cqw, 14px);
+    border-radius: 12px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .compare input:checked + label {
+    background: white;
+    color: var(--active);
+    box-shadow: inset 0 0 0 2px var(--active);
+  }
+  .fare,
+  .resolved {
+    border-top: var(--line);
+  }
+  .fare img {
+    border-radius: 50%;
+    padding: 5px;
+    background: white;
+    filter: invert(1);
+  }
+  .fare small {
+    display: block;
+    font-size: 16px;
+    color: #645a4a;
+  }
+  .pending small,
+  td.failed,
+  .removed {
+    color: #9c4221;
+  }
+  .fare b {
+    margin-left: auto;
+    font-weight: 630;
+  }
+  .resolved,
+  td,
+  .added {
+    color: var(--good);
+    font-weight: 570;
+  }
+  .resolved {
+    display: none;
+    font-size: 16px;
+  }
+  .activity:has(#fare-1:checked) .pending {
+    display: none;
+  }
+  .activity:has(#fare-1:checked) .resolved {
+    display: flex;
+    animation: enter 0.2s ease-out;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    font-size: 16px;
+    font-weight: 600;
+    height: 56px;
+  }
+  tbody tr {
+    height: var(--row);
+    border-top: var(--line);
+  }
+  th:not(:first-child),
+  td {
+    text-align: center;
+    white-space: nowrap;
+    width: 30%;
+  }
+  td svg {
+    vertical-align: middle;
+    margin-right: 3px;
+  }
+  .review {
+    min-height: calc(58px + 2 * var(--row));
+  }
+  .review .bar {
+    border-bottom: var(--line);
+  }
+  .review > strong {
+    display: block;
+    margin: 12px 0 8px;
+  }
+  code {
+    display: block;
+    font:
+      550 clamp(14px, 3.6cqw, 16px)/1.8 ui-monospace,
+      monospace;
+    padding-inline: 6px;
+  }
+  .removed {
+    background: #fff0e9;
+  }
+  .added {
+    background: #e5f6eb;
+  }
+  @container (max-width: 380px) {
+    .bar,
+    .fare,
+    .resolved {
+      gap: 6px;
+    }
+    .fare img {
+      width: 32px;
+      height: 32px;
+    }
+    td svg {
+      width: 15px;
+      margin-right: 0;
+    }
+    .compare label {
+      padding-inline: 6px;
+    }
+  }
+  @container (max-width: 335px) {
+    td svg,
+    .activity .bar strong span {
+      display: none;
+    }
   }
   @keyframes enter {
     from {
