@@ -53,6 +53,10 @@ try {
     await desktop.locator('#themeToggle').click();
   }
   await desktop.locator('.hero a[href="#work"]').click();
+  const card = desktop.locator('#earnin-card .art');
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('img').evaluate((image) => image.decode());
+  assert.doesNotMatch(await card.innerText(), /live\s*pay/i);
   await desktop.locator('.choices button').nth(1).click();
   await desktop.locator('#account-activity').waitFor();
   await desktop.keyboard.press('ArrowRight');

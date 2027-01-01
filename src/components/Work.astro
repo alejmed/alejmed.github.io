@@ -34,26 +34,7 @@ const { heading: Heading = 'h3' } = Astro.props;
         </div>
         <div class:list={['art', p.id]} aria-hidden="true">
           {p.id === 'earnin-card' && (
-            <div class="credit">
-              <b>EarnIn</b>
-              <svg
-                width="40"
-                height="32"
-                viewBox="0 0 40 32"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              >
-                {[6, 12, 18, 24].map((x) => (
-                  <path
-                    d={'M' + x + ' ' + (16 - x / 2) + 'q' + x * 0.32 + ' ' + x / 2 + ' 0 ' + x}
-                  />
-                ))}
-              </svg>
-              <div class="chip" />
-              <span>Live Pay</span>
-            </div>
+            <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
           )}
           {p.id === 'account-activity' && (
             <div class="activity">
@@ -204,63 +185,15 @@ const { heading: Heading = 'h3' } = Astro.props;
     min-height: 300px;
   }
   .earnin-card {
+    position: relative;
     background: radial-gradient(ellipse at 65% 30%, #87e8f7, #306bb7 60%, #1a356e);
   }
-  .credit {
-    width: 65%;
-    aspect-ratio: 1.586;
-    rotate: -12deg;
-    border-radius: 4cqw;
-    box-shadow:
-      0 2px #0a1f50,
-      0 5cqw 10cqw #051d5390,
-      inset 0 1px 2px #ffffff94;
-    position: relative;
-    background:
-      repeating-radial-gradient(
-        ellipse 65% 115% at 80% 145%,
-        transparent 0 1.3%,
-        #99edff60 1.4% 1.55%
-      ),
-      linear-gradient(115deg, #082d70 15%, #105ad1 60%, #5ac7fa);
-    color: white;
-    padding: 5cqw;
-    font-size: 5cqw;
-    line-height: 1;
-    letter-spacing: -0.05em;
-  }
-  .credit b {
-    font-weight: 750;
-  }
-  .credit svg {
+  .earnin-card img {
     position: absolute;
-    right: 3cqw;
-    top: 4cqw;
-    width: 8cqw;
-    height: 7cqw;
-  }
-  .credit span {
-    position: absolute;
-    bottom: 5cqw;
-    right: 5cqw;
-    font-size: 3.8cqw;
-    font-weight: 570;
-  }
-  .chip {
-    width: 9cqw;
-    height: 7cqw;
-    background: linear-gradient(135deg, #a1a6ab, #fcfafa, #969997);
-    border-radius: 1.4cqw;
-    margin-top: 6cqw;
-    display: grid;
-    place-items: center;
-  }
-  .chip:before {
-    content: '';
-    width: 50%;
-    height: 60%;
-    border: 1px solid #777;
-    border-radius: 0.9cqw;
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    filter: drop-shadow(0 2cqw 3cqw #051d5359);
   }
   .account-activity {
     background: linear-gradient(125deg, #267972, #a1f4ce);

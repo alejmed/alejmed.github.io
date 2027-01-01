@@ -19,7 +19,7 @@ CHROME_PATH=/path/to/chromium npm test  # build and check desktop and mobile flo
 
 All résumé downloads use the checked-in `public/resume.pdf`. The optional `scripts/generate-pdf.mjs` produces separate themed copies in `dist/`.
 
-The homepage uses a WebGL 2 sculpture with a still image fallback. Project illustrations are conceptual and contain no customer data. The smoke test uses Playwright route interception to serve built files in memory. It makes no external requests.
+The homepage uses a WebGL 2 sculpture with a still image fallback. The [EarnIn Card image](https://www.earnin.com/_next/static/media/earnin-card.075dcd28.png) comes from [EarnIn’s product page](https://www.earnin.com/get-live-pay-on-earnin-card). The other project illustrations are conceptual and contain no customer data. The smoke test uses Playwright route interception to serve built files in memory. It makes no external requests.
 
 ## Deploy
 
