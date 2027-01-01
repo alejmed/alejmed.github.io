@@ -87,8 +87,12 @@ async function checkHome() {
   // Every skill has a picture that loads, next to its name.
   const tools = desktop.locator('#skills .tools li');
   assert.ok((await tools.count()) > 20);
-  await tools.last().scrollIntoViewIfNeeded();
-  await tools.locator('img').evaluateAll((logos) => Promise.all(logos.map((img) => img.decode())));
+  // They load as they come near the screen, so scroll past them all first.
+  for (const group of await desktop.locator('#skills .tools').all())
+    await group.scrollIntoViewIfNeeded();
+  await desktop.waitForFunction(() =>
+    [...document.querySelectorAll('#skills .tools img')].every((img) => img.naturalWidth > 0)
+  );
   assert.ok((await tools.allInnerTexts()).every((name) => name.trim()));
 
   // The label says what a click does, and changes once the job is open.
