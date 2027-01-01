@@ -49,22 +49,7 @@ async function checkHome() {
   await card.locator('img').evaluate((image) => image.decode());
   assert.doesNotMatch(await card.innerText(), /live\s*pay/i);
 
-  // Each project settles under the heading, and the next one covers it.
-  const settled = (id) =>
-    desktop.waitForFunction((id) => {
-      const top = document.getElementById(id).getBoundingClientRect().top;
-      const pin = document.querySelector('.work-heading').getBoundingClientRect().bottom;
-      return Math.abs(top - pin) < 2;
-    }, id);
-  const choices = desktop.locator('.choices button');
   assert.equal(await desktop.locator('.work article:visible').count(), 3);
-  await choices.nth(2).click();
-  await settled('ai-workflow');
-  assert.equal(await choices.nth(2).getAttribute('aria-current'), 'true');
-  await choices.nth(2).focus();
-  await desktop.keyboard.press('ArrowLeft');
-  await settled('account-activity');
-  assert.equal(await choices.nth(1).getAttribute('aria-current'), 'true');
 
   const ledger = desktop.locator('#account-activity');
   const filter = ledger.getByLabel('Filter transactions');
@@ -91,22 +76,6 @@ async function checkHome() {
   assert.equal(await filter.inputValue(), 'pending');
   await filter.selectOption('all');
   await sort.selectOption('newest');
-  // Tabbing back into a covered project brings it forward.
-  await choices.nth(2).click();
-  await settled('ai-workflow');
-  await desktop.locator('#ai-workflow input').first().focus();
-  await desktop.keyboard.press('Shift+Tab');
-  assert.ok(
-    await ledger.locator('.expand').evaluate((button) => {
-      const box = button.getBoundingClientRect();
-      return button.contains(
-        document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
-      );
-    }),
-    'The focused control is not hidden behind the next project'
-  );
-  await choices.nth(2).click();
-  await settled('ai-workflow');
   assert.equal(await desktop.locator('#ai-workflow-title').innerText(), 'MobileAgenticWorkflow');
   const scenario = desktop.locator('#ai-workflow section:visible h4');
   assert.equal(await scenario.innerText(), 'Show a card refund');
@@ -156,7 +125,6 @@ async function checkProjectTabs() {
 }
 
 async function checkSectionLinks() {
-  // The pinned projects change the page height, so links from other pages must still land.
   for (const [width, height] of [
     [1280, 800],
     [390, 844],
@@ -201,24 +169,38 @@ async function checkTree() {
   assert.ok((await count()) > settled, 'The tree turns when the button is pressed');
 }
 
-async function checkReducedMotion() {
-  const page = await openSite(1280, 800, { reducedMotion: 'reduce' });
-  const moved = () =>
-    page
-      .locator('.panel, .panel .rise, .story > *, .skill, .stats > div, #contact .rise')
-      .evaluateAll(
-        (nodes) =>
-          nodes.filter((node) => {
-            const style = getComputedStyle(node);
-            const at = new DOMMatrix(style.transform);
-            return style.opacity !== '1' || !at.isIdentity;
-          }).length
-      );
-  assert.equal(await page.locator('.deck').count(), 0);
-  assert.equal(await moved(), 0);
-  await page.evaluate(() => scrollTo(0, 1500));
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
-  assert.equal(await moved(), 0);
+// Nothing on the homepage may drift, fade or cover something else because of scrolling.
+async function checkPlainScroll() {
+  for (const [width, height] of [
+    [1280, 800],
+    [2048, 1198],
+    [390, 844],
+  ]) {
+    const page = await openSite(width, height);
+    await page.waitForTimeout(1000); // The intro plays once on load.
+    const read = (y) =>
+      page.evaluate(async (y) => {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const parts =
+          '#work h2, article, article :is(h3, p, dl, img, li), .intro, .object, .stats > div, details, .edu, .skill, #contact :is(h2, p, .actions)';
+        return [...document.querySelectorAll(parts)].map((el) => {
+          const style = getComputedStyle(el);
+          const top = Math.round(el.getBoundingClientRect().top + scrollY);
+          return [el.tagName + '.' + el.className, top, style.opacity, style.transform].join(' ');
+        });
+      }, y);
+    const start = await read(0);
+    const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (let y = 0; y <= end; y += height / 3) assert.deepEqual(await read(y), start);
+    const cards = await page.locator('#work article').evaluateAll((all) =>
+      all.map((card) => {
+        const box = card.getBoundingClientRect();
+        return [box.top, box.bottom];
+      })
+    );
+    assert.ok(cards[0][1] < cards[1][0] && cards[1][1] < cards[2][0], 'Projects never overlap');
+  }
 }
 
 async function checkPhone() {
@@ -298,13 +280,13 @@ try {
     checkWorkflow(),
     checkSectionLinks(),
     checkTree(),
-    checkReducedMotion(),
+    checkPlainScroll(),
     checkPhone(),
     checkWithoutJavaScript(),
   ]);
   assert.deepEqual(errors, []);
   console.log(
-    'Passed desktop, tree, workflow, scroll, section link, reduced motion, phone and JavaScript-disabled checks.'
+    'Passed desktop, tree, workflow, scroll, section link, phone and JavaScript-disabled checks.'
   );
 } finally {
   await browser.close();

@@ -7,7 +7,7 @@ import Contact from '../components/Contact.astro';
 import Work from '../components/Work.astro';
 import { currentTitle, jobs } from '../data/experience';
 import { skillGroups } from '../data/skills';
-import '../styles/scroll-motion.css';
+import '../styles/home.css';
 const stats = [
   ['1M+', 'Live Pay transactions', 'M3 16l6-6 4 4 8-9M14 5h7v7'],
   [
@@ -83,7 +83,7 @@ const stats = [
       }
     </dl>
     <section id="work" class="block">
-      <Work scroll><h2>Selected work</h2></Work>
+      <Work list><h2>Selected work</h2></Work>
     </section>
     <section id="experience" class="block split">
       <div>
@@ -156,15 +156,11 @@ const stats = [
       </div>
     </section>
     <section id="contact" class="block">
-      <h2><b class="rise">Get in touch<span>.</span></b></h2>
+      <h2>Get in touch<span>.</span></h2>
       <Contact />
     </section>
   </div>
 </Layout>
-<script>
-  import { mountScrollMotion } from '../components/scroll-motion';
-  mountScrollMotion();
-</script>
 <style>
   .hero {
     display: grid;

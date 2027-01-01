@@ -231,9 +231,7 @@ export function mount(studio: HTMLElement) {
     targetPitch = pitch,
     targetYaw = yaw;
   let grow = 0.12,
-    time = 0,
-    // The homepage reports how far the hero has scrolled, from 0 to 1.
-    turn = 0;
+    time = 0;
   // Pointer position, then how hard it is pushing. The push fades on its own.
   const touch = [0, 0, 0, 0];
   let frame = 0,
@@ -261,7 +259,7 @@ export function mount(studio: HTMLElement) {
     }
     touch[2] *= Math.exp(-dt / 260);
     touch[3] *= Math.exp(-dt / 260);
-    draw!({ pitch: pitch + turn * 0.12, yaw: yaw + turn * 1.5, time, grow, touch });
+    draw!({ pitch, yaw, time, grow, touch });
     frame = 0;
     // The breeze only runs while the tree is on screen, and never with reduced motion.
     const turning = Math.abs(targetPitch - pitch) + Math.abs(targetYaw - yaw) > 0.001;
@@ -271,10 +269,6 @@ export function mount(studio: HTMLElement) {
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
   }
-  studio.addEventListener('turn', (event) => {
-    turn = (event as CustomEvent<number>).detail;
-    if (visible) schedule();
-  });
   canvas.hidden = button.hidden = false;
   schedule();
   const resized = new ResizeObserver(schedule);

@@ -5,63 +5,52 @@ import ProjectBackdrop from './ProjectBackdrop.astro';
 import { projects } from '../data/projects';
 interface Props {
   heading?: 'h2' | 'h3';
-  /** Show every project and let scroll-motion.ts stack them, instead of switching with tabs. */
-  scroll?: boolean;
+  /** Show every project, one after another, instead of switching between them with tabs. */
+  list?: boolean;
 }
-const { heading: Heading = 'h3', scroll = false } = Astro.props;
+const { heading: Heading = 'h3', list = false } = Astro.props;
 ---
 
-<div class="work" data-tabs={scroll ? undefined : ''}>
+<div class="work" data-tabs={list ? undefined : ''}>
   <div class="work-heading">
     <slot />
-    <div
-      class="choices"
-      role="group"
-      aria-label={scroll ? 'Jump to a project' : 'Select a project'}
-      hidden
-    >
-      {
-        projects.map((p, i) => (
-          <button aria-pressed={scroll ? undefined : i === 0} aria-controls={p.id}>
-            {p.tab ?? p.name}
-          </button>
-        ))
-      }
-    </div>
+    {
+      !list && (
+        <div class="choices" role="group" aria-label="Select a project" hidden>
+          {projects.map((p, i) => (
+            <button aria-pressed={i === 0} aria-controls={p.id}>
+              {p.tab ?? p.name}
+            </button>
+          ))}
+        </div>
+      )
+    }
   </div>
   {
     projects.map((p) => (
-      <>
-        {scroll && <div class="marker" />}
-        <div class="panel">
-          <article id={p.id} aria-labelledby={p.id + '-title'}>
-            <div class="story">
-              <p class="section-label">EarnIn &nbsp; / &nbsp; {p.role}</p>
-              <Heading class="title" id={p.id + '-title'}>
-                <span class="rise">{p.name}</span>
-              </Heading>
-              <p>{p.description}</p>
-              <p>{p.outcome}</p>
-              <ul>
-                {p.tags.map((tag) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-            </div>
-            <div
-              class:list={['art', p.id]}
-              aria-hidden={p.id === 'earnin-card' ? 'true' : undefined}
-            >
-              {p.id === 'earnin-card' && <ProjectBackdrop />}
-              {p.id === 'earnin-card' && (
-                <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
-              )}
-              {p.id === 'account-activity' && <AccountActivity />}
-              {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
-            </div>
-          </article>
+      <article id={p.id} aria-labelledby={p.id + '-title'}>
+        <div class="story">
+          <p class="section-label">EarnIn &nbsp; / &nbsp; {p.role}</p>
+          <Heading class="title" id={p.id + '-title'}>
+            {p.name}
+          </Heading>
+          <p>{p.description}</p>
+          <p>{p.outcome}</p>
+          <ul>
+            {p.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
         </div>
-      </>
+        <div class:list={['art', p.id]} aria-hidden={p.id === 'earnin-card' ? 'true' : undefined}>
+          {p.id === 'earnin-card' && <ProjectBackdrop />}
+          {p.id === 'earnin-card' && (
+            <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
+          )}
+          {p.id === 'account-activity' && <AccountActivity />}
+          {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
+        </div>
+      </article>
     ))
   }
 </div>
@@ -124,7 +113,7 @@ const { heading: Heading = 'h3', scroll = false } = Astro.props;
   button:hover {
     color: var(--text);
   }
-  button:is([aria-pressed='true'], [aria-current='true']) {
+  button[aria-pressed='true'] {
     color: var(--bg);
     background: var(--text);
   }

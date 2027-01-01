@@ -1,0 +1,98 @@
+/* Homepage only. The page scrolls normally: nothing is pinned over the content or moves with it. */
+
+/* First load */
+.intro > * {
+  animation: arrive 0.78s cubic-bezier(0.2, 0.75, 0.23, 1) backwards;
+}
+.intro h1 {
+  animation-delay: 0.045s;
+}
+.intro .bio {
+  animation-delay: 0.105s;
+}
+.intro .actions {
+  animation-delay: 0.16s;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+/* Projects */
+#work .work {
+  display: grid;
+  gap: 32px;
+}
+/* The grid gap already separates the title from the first project. */
+#work h2 {
+  margin-bottom: 0;
+}
+#work article {
+  margin: 0;
+  min-height: 540px;
+  border-radius: 26px;
+}
+#work .story,
+#work .art > * {
+  animation: none;
+}
+#work .story {
+  padding: clamp(24px, 3.7vw, 54px);
+}
+#work .title {
+  font-size: clamp(35px, 3.7vw, 54px);
+  margin: 15px 0 21px -0.05em;
+}
+#work #ai-workflow-title {
+  font-size: min(8.7cqw, 44px);
+}
+
+/* Contact */
+#contact {
+  position: relative;
+  isolation: isolate;
+}
+#contact::after {
+  content: '';
+  position: absolute;
+  inset: 0 -12%;
+  z-index: -1;
+  background: radial-gradient(ellipse at bottom, var(--glow), transparent 66%);
+}
+@media (min-width: 811px) {
+  /* Long lists keep their title in view beside them. */
+  #experience > div:first-child,
+  #skills > h2 {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--bar) + 46px);
+  }
+}
+@media (max-width: 810px) {
+  #work .work {
+    gap: 24px;
+  }
+  #work article {
+    min-height: 0;
+    border-radius: 20px;
+  }
+  #work .story {
+    padding: 24px;
+  }
+  #work .title {
+    font-size: 32px;
+  }
+  #work .art.earnin-card {
+    aspect-ratio: 1.4;
+  }
+}
+@media (max-width: 360px) {
+  #work .story {
+    padding: 20px;
+  }
+  #work .title {
+    font-size: 28px;
+  }
+}
