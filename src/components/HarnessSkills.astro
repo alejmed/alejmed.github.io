@@ -52,19 +52,17 @@ const skills = [
           aria-controls={'scenario-' + i}
         />
         <label for={'skill-' + i}>
-          <span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d={icon} />
-            </svg>
-          </span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d={icon} />
+          </svg>
           {label}
         </label>
         <section id={'scenario-' + i}>
@@ -82,11 +80,41 @@ const skills = [
       </>
     ))
   }
+  <button type="button" hidden>
+    <span>Next: Test</span>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"></path></svg
+    >
+  </button>
 </fieldset>
+<script>
+  for (const harness of document.querySelectorAll<HTMLElement>('.harness')) {
+    const steps = [...harness.querySelectorAll('input')];
+    const button = harness.querySelector('button')!;
+    const name = button.querySelector('span')!;
+    const next = () => (steps.findIndex((step) => step.checked) + 1) % steps.length;
+    const update = () => {
+      const i = next();
+      name.textContent = i ? 'Next: ' + steps[i].labels![0].textContent!.trim() : 'Start again';
+    };
+    harness.addEventListener('change', update);
+    button.addEventListener('click', () => {
+      steps[next()].checked = true;
+      update();
+    });
+    update();
+    button.hidden = false;
+  }
+</script>
 <style>
   .harness {
     --active: #4a6332;
-    --icon: clamp(50px, 11cqw, 62px);
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -104,59 +132,91 @@ const skills = [
     clip-path: inset(50%);
     overflow: hidden;
   }
+  /* One switch: a white track behind three equal choices. */
   .harness::before {
     content: '';
-    position: absolute;
-    top: calc(var(--icon) / 2);
-    left: 16.67%;
-    right: 16.67%;
-    height: 2px;
-    background: #c3cda5;
+    grid-area: 1/1/2/-1;
+    background: #fffdf7;
+    border: 1px solid #c3cda5;
+    border-radius: 99px;
   }
   label {
+    grid-area: 1/2;
     position: relative;
-    display: grid;
-    justify-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
+    min-height: clamp(46px, 10cqw, 52px);
+    margin: 5px 0;
     cursor: pointer;
-    font-size: clamp(16px, 3.5cqw, 19px);
-    line-height: 1.35;
+    font-size: clamp(16px, 3.3cqw, 17px);
     font-weight: 610;
-    color: #5a5140;
-    border-radius: 12px;
-  }
-  label span {
-    display: grid;
-    place-items: center;
-    width: var(--icon);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: 2px solid #c3cda5;
-    background: white;
+    color: #2e251b;
+    border-radius: 99px;
     transition:
-      transform 0.2s,
-      background-color 0.2s,
-      border-color 0.2s;
+      color 0.2s,
+      background-color 0.2s;
+  }
+  label:first-of-type {
+    grid-column: 1;
+    margin-left: 5px;
+  }
+  label:last-of-type {
+    grid-column: 3;
+    margin-right: 5px;
   }
   label svg {
-    width: 50%;
+    width: 20px;
+    flex: none;
   }
-  label:hover span {
-    transform: translateY(-3px);
-    border-color: var(--active);
+  @media (hover: hover) {
+    label:hover {
+      background: #e6ecd3;
+    }
+    button:not([hidden]):hover {
+      color: white;
+      background: var(--active);
+    }
   }
   input:checked + label {
-    color: var(--active);
-  }
-  input:checked + label span {
     color: white;
     background: var(--active);
-    border-color: var(--active);
-    box-shadow: 0 0 0 5px #d8e1bf;
   }
   input:focus-visible + label {
     outline: 3px solid var(--active);
-    outline-offset: 6px;
+    outline-offset: 3px;
+  }
+  button:not([hidden]) {
+    grid-column: 1/-1;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 168px;
+    min-height: 46px;
+    margin-top: clamp(14px, 3.5cqw, 20px);
+    font-size: 16px;
+    font-weight: 610;
+    color: var(--active);
+    border: 1.5px solid var(--active);
+    border-radius: 99px;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--active);
+    outline-offset: 3px;
+  }
+  button svg {
+    width: 18px;
+  }
+  @container (max-width: 360px) {
+    label svg {
+      display: none;
+    }
   }
   section {
     grid-area: 2/1/3/-1;
