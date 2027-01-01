@@ -1,0 +1,144 @@
+---
+interface Props {
+  heading: 'h3' | 'h4';
+}
+const { heading: Heading } = Astro.props;
+const skills = [
+  {
+    label: 'Build',
+    task: 'Show a card refund',
+    action:
+      'A developer wants refunds to appear in Account Activity. The agent uses the project’s existing UI patterns.',
+    example: 'On Android, reuse the Jetpack Compose row for card purchases.',
+  },
+  {
+    label: 'Test',
+    task: 'Verify the new row',
+    action: 'Run local CI checks and exercise the change on an Android emulator or iOS simulator.',
+    example: 'A $42.99 purchase should show −$42.99 and its refund should show +$42.99.',
+  },
+  {
+    label: 'Review',
+    task: 'Share the change',
+    action: 'Open a pull request with the team’s template and post the code review in Slack.',
+    example: 'Generate a launch review PDF showing the purchase and refund side by side.',
+  },
+];
+---
+
+<fieldset class="harness">
+  <legend>Example mobile change</legend>
+  {
+    skills.map(({ label, task, action, example }, i) => (
+      <>
+        <input
+          id={'skill-' + i}
+          type="radio"
+          name="mobile-skill"
+          checked={i === 0}
+          aria-controls={'scenario-' + i}
+        />
+        <label for={'skill-' + i}>{label}</label>
+        <section id={'scenario-' + i}>
+          <Heading class="task">{task}</Heading>
+          <p>{action}</p>
+          <small>{example}</small>
+        </section>
+      </>
+    ))
+  }
+</fieldset>
+<style>
+  .harness {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 81%;
+    min-width: 0;
+    background: #161426;
+    border: 1px solid #ffffff38;
+    padding: 3cqw 5cqw 5cqw;
+    border-radius: 4cqw;
+    box-shadow: 0 4cqw 10cqw #22104f66;
+    color: #fff;
+  }
+  legend {
+    float: left;
+    grid-column: 1/-1;
+    font-size: clamp(11px, 2.25cqw, 14px);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #c5b5ff;
+    padding: 1cqw 0 2cqw;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  label {
+    display: grid;
+    place-items: center;
+    grid-row: 2;
+    min-height: 44px;
+    font-size: clamp(14px, 2.8cqw, 18px);
+    font-weight: 580;
+    cursor: pointer;
+    color: #c8c4dc;
+    border-bottom: 1px solid #494657;
+  }
+  label:hover {
+    color: white;
+  }
+  input:checked + label {
+    border-bottom: 2px solid #c2a7ff;
+    color: white;
+    background: linear-gradient(transparent, #cdbbff15);
+  }
+  input:focus-visible + label {
+    outline: 2px solid #c2a7ff;
+    outline-offset: 1px;
+  }
+  section {
+    grid-area: 3/1/4/-1;
+    visibility: hidden;
+    align-self: start;
+  }
+  input:checked + label + section {
+    visibility: visible;
+    animation: enter 0.24s ease-out;
+  }
+  .task {
+    font-size: clamp(18px, 4.5cqw, 28px);
+    line-height: 1.16;
+    margin: 4cqw 0 2cqw;
+  }
+  p {
+    color: #e1deef;
+    font-size: clamp(14px, 3cqw, 18px);
+    line-height: 1.48;
+  }
+  small {
+    display: block;
+    color: #c7b7fc;
+    font-size: clamp(13px, 2.65cqw, 16px);
+    line-height: 1.45;
+    border-left: 2px solid #8062cf;
+    margin-top: 3cqw;
+    padding-left: 2.2cqw;
+  }
+  @keyframes enter {
+    from {
+      transform: translateY(6px);
+    }
+  }
+  @media (max-width: 810px) {
+    .harness {
+      width: 88%;
+      max-width: 450px;
+      padding: 3cqw 4.5cqw 5cqw;
+    }
+  }
+</style>

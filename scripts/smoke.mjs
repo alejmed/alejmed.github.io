@@ -62,6 +62,14 @@ try {
   await desktop.keyboard.press('ArrowRight');
   await desktop.locator('#ai-workflow').waitFor();
   assert.equal(await desktop.locator('.work article:visible').count(), 1);
+  assert.equal(await desktop.locator('#ai-workflow-title').innerText(), 'MobileAgenticWorkflow');
+  const scenario = desktop.locator('#ai-workflow section:visible h4');
+  assert.equal(await scenario.innerText(), 'Show a card refund');
+  await desktop.locator('#ai-workflow').getByText('Test', { exact: true }).click();
+  assert.equal(await scenario.innerText(), 'Verify the new row');
+  await desktop.keyboard.press('ArrowRight');
+  assert.equal(await scenario.innerText(), 'Share the change');
+
   await desktop.locator('summary').first().click();
   await desktop.locator('details[open] li').first().waitFor();
   assert.equal(

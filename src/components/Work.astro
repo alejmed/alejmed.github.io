@@ -1,4 +1,6 @@
 ---
+import HarnessSkills from './HarnessSkills.astro';
+import ProjectBackdrop from './ProjectBackdrop.astro';
 import { projects } from '../data/projects';
 interface Props {
   heading?: 'h2' | 'h3';
@@ -11,7 +13,7 @@ const { heading: Heading = 'h3' } = Astro.props;
     {
       projects.map((p, i) => (
         <button aria-pressed={i === 0} aria-controls={p.id}>
-          {p.name}
+          {p.tab ?? p.name}
         </button>
       ))
     }
@@ -32,20 +34,21 @@ const { heading: Heading = 'h3' } = Astro.props;
             ))}
           </ul>
         </div>
-        <div class:list={['art', p.id]} aria-hidden="true">
+        <div class:list={['art', p.id]} aria-hidden={p.id === 'ai-workflow' ? undefined : 'true'}>
+          <ProjectBackdrop project={p.id} />
           {p.id === 'earnin-card' && (
             <img src="/earnin-card.png" width="514" height="728" loading="lazy" alt="" />
           )}
           {p.id === 'account-activity' && (
             <div class="activity">
-              <small>Illustrative data</small>
               <b>Account activity</b>
+              <small>Sample transactions</small>
               {[
                 ['↙', 'Direct deposit', '+$2,150.00'],
                 ['↗', 'EarnIn Card', '−$42.99'],
                 ['↙', 'Cash out', '+$200.00'],
               ].map(([icon, label, value]) => (
-                <div>
+                <div class:list={{ deposit: value.startsWith('+') }}>
                   <i>{icon}</i>
                   {label}
                   <span>{value}</span>
@@ -53,21 +56,7 @@ const { heading: Heading = 'h3' } = Astro.props;
               ))}
             </div>
           )}
-          {p.id === 'ai-workflow' && (
-            <div class="terminal">
-              <small>● ● ● &nbsp; &nbsp; mobile / workflow</small>
-              <p>
-                <span>01</span> Restore project context
-              </p>
-              <p>
-                <span>02</span> Run local checks
-              </p>
-              <p>
-                <span>03</span> Test on virtual devices
-              </p>
-              <p class="devices">↳ Android &nbsp; + &nbsp; iOS</p>
-            </div>
-          )}
+          {p.id === 'ai-workflow' && <HarnessSkills heading={Heading === 'h2' ? 'h3' : 'h4'} />}
         </div>
       </article>
     ))
@@ -133,7 +122,7 @@ const { heading: Heading = 'h3' } = Astro.props;
   }
   article:not([hidden]) {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border: 1px solid var(--border);
     background: var(--surface);
     border-radius: var(--radius);
@@ -142,22 +131,25 @@ const { heading: Heading = 'h3' } = Astro.props;
     margin-bottom: 18px;
   }
   .story {
+    container-type: inline-size;
     padding: clamp(28px, 4vw, 60px);
     align-self: center;
   }
   .story,
-  .art > * {
+  .art > :not(svg) {
     animation: reveal 0.36s cubic-bezier(0.25, 0.7, 0.3, 1);
   }
   @keyframes reveal {
     from {
-      opacity: 0.15;
       transform: translateY(7px);
     }
   }
   .title {
     font-size: clamp(30px, 3.1vw, 44px);
     margin: 16px 0 24px;
+  }
+  #ai-workflow-title {
+    font-size: min(8.7cqw, 44px);
   }
   .story p:not(.section-label) {
     color: var(--text-muted);
@@ -178,6 +170,8 @@ const { heading: Heading = 'h3' } = Astro.props;
     border-radius: 24px;
   }
   .art {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     container-type: inline-size;
@@ -185,88 +179,79 @@ const { heading: Heading = 'h3' } = Astro.props;
     min-height: 300px;
   }
   .earnin-card {
-    position: relative;
-    background: radial-gradient(ellipse at 65% 30%, #87e8f7, #306bb7 60%, #1a356e);
+    background: #191a20;
   }
   .earnin-card img {
+    width: 94%;
+    height: 88%;
     position: absolute;
-    width: 90%;
-    height: 90%;
     object-fit: contain;
-    filter: drop-shadow(0 2cqw 3cqw #051d5359);
+    filter: drop-shadow(0 2cqw 1cqw #0005) drop-shadow(0 5cqw 5cqw #0008);
   }
   .account-activity {
-    background: linear-gradient(125deg, #267972, #a1f4ce);
-  }
-  .activity,
-  .terminal {
-    width: 72%;
-    border-radius: 4cqw;
-    padding: 5cqw;
-    box-shadow: 0 3cqw 10cqw #1114;
-    font-size: 3cqw;
+    background: #80d3bc;
   }
   .activity {
-    background: white;
-    color: #101925;
-    display: grid;
-    gap: 2cqw;
+    position: relative;
+    width: 72%;
+    border-radius: 4cqw;
+    background: linear-gradient(135deg, #fff, #f6fffe);
+    color: #142427;
+    box-shadow:
+      0 4cqw 7cqw #00403844,
+      0 0.6cqw 1.5cqw #00383112;
+    border: 1px solid #fff;
+    font-variant-numeric: tabular-nums;
+    font-size: 2.85cqw;
+    letter-spacing: -0.03em;
+    padding: 5cqw 4.6cqw 3cqw;
+    rotate: -3deg;
   }
   .activity small {
-    color: #566069;
+    color: #546768;
+    font-size: 2.5cqw;
+    display: block;
+    margin: 0.7cqw 0 2.8cqw;
   }
   .activity b {
-    font-size: 4.2cqw;
-    letter-spacing: -0.04em;
+    font-size: 4.6cqw;
+    display: block;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    font-weight: 660;
   }
   .activity div {
     display: flex;
     align-items: center;
     gap: 2cqw;
-    border-top: 1px solid #e4e4e4;
-    padding-top: 2cqw;
+    border-top: 1px solid #dfe9e6;
+    padding: 1.9cqw 0;
+    font-weight: 510;
   }
   .activity i {
     font-style: normal;
-    background: #e2f7ed;
+    background: #e8ebff;
+    color: #524890;
     border-radius: 50%;
-    width: 6cqw;
-    line-height: 6cqw;
+    width: 6.6cqw;
+    line-height: 6.6cqw;
+    font-size: 3.5cqw;
     text-align: center;
+  }
+  .deposit i {
+    background: #d6f8ea;
+  }
+  .deposit i,
+  .deposit span {
+    color: #006d51;
   }
   .activity span {
     margin-left: auto;
-    font-weight: 600;
+    font-weight: 610;
   }
   .ai-workflow {
-    background: linear-gradient(30deg, #4b319c, #cbbaff);
-  }
-  .terminal {
-    background: #14121f;
-    color: #fff;
-    font:
-      3.3cqw/1.7 ui-monospace,
-      monospace;
-    padding: 0 0 5cqw;
-  }
-  .terminal small {
-    display: block;
-    border-bottom: 1px solid #ffffff30;
-    padding: 3cqw 4cqw;
-    margin-bottom: 4cqw;
-    color: #bdb3ee;
-  }
-  .terminal p {
-    padding: 0 4cqw;
-    line-height: 2.1;
-  }
-  .terminal span {
-    color: #b599ff;
-    margin-right: 2cqw;
-  }
-  .terminal .devices {
-    color: #91e7cd;
-    padding-left: 11cqw;
+    background: radial-gradient(ellipse at 68% 26%, #dbcaff, #8d6eed 52%, #40237e);
+    padding-block: 32px;
   }
   @media (max-width: 810px) {
     article:not([hidden]) {
@@ -277,6 +262,10 @@ const { heading: Heading = 'h3' } = Astro.props;
       min-height: 0;
       aspect-ratio: 1.55;
       width: 100%;
+    }
+    .art.ai-workflow {
+      aspect-ratio: auto;
+      padding-block: 24px;
     }
     .story {
       padding: 24px;
