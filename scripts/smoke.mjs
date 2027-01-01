@@ -84,8 +84,13 @@ async function checkHome() {
   await desktop.keyboard.press('ArrowRight');
   assert.equal(await scenario.innerText(), 'Share the change');
 
-  await desktop.locator('summary').first().click();
-  await desktop.locator('details[open] li').first().waitFor();
+  // The label says what a click does, and changes once the job is open.
+  const job = desktop.locator('#experience details').first();
+  await job.getByText('Show details').click();
+  await job.locator('li').first().waitFor();
+  await job.getByText('Hide details').click();
+  await job.locator('li').first().waitFor({ state: 'hidden' });
+  assert.equal(await desktop.locator('#experience .edu a, a.edu').count(), 0);
   assert.equal(
     await desktop.locator('.contact a').first().getAttribute('href'),
     'mailto:alejbmed@gmail.com'
@@ -216,16 +221,7 @@ async function checkPhone() {
     'auto'
   );
   const descriptions = new Set();
-  for (const path of [
-    '',
-    'experience',
-    'projects',
-    'skills',
-    'education',
-    'resume',
-    'contact',
-    'built-with',
-  ]) {
+  for (const path of ['', 'experience', 'projects', 'skills', 'resume', 'contact', 'built-with']) {
     await phone.goto(origin + '/' + (path ? path + '/' : ''));
     await phone.evaluate(() => document.fonts.ready);
     assert.equal(await phone.locator('main h1').count(), 1, path);

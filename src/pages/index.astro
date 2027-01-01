@@ -98,6 +98,23 @@ const stats = [
             <details>
               <summary>
                 <span class="company">{job.company}</span>
+                <span class="toggle">
+                  <span class="show">Show details</span>
+                  <span class="hide">Hide details</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3.5 6 8 10.5 12.5 6" />
+                  </svg>
+                </span>
                 <span class="positions">
                   {job.roles.map((role) => (
                     <span class="position">
@@ -106,17 +123,6 @@ const stats = [
                     </span>
                   ))}
                 </span>
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 12h16M12 4v16" />
-                </svg>
               </summary>
               {job.roles.map((role) => (
                 <>
@@ -131,12 +137,13 @@ const stats = [
             </details>
           ))
         }
-        <a class="edu" href="/education/">
-          <span class="years">2021</span>
+        <div class="edu">
           <span class="company">B.S. in Computer Science</span>
-          <span>California State University, Sacramento</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+          <span class="position">
+            <span>California State University, Sacramento</span>
+            <span class="years">2021</span>
+          </span>
+        </div>
       </div>
     </section>
     <section id="skills" class="block split">
@@ -386,13 +393,19 @@ const stats = [
   }
   summary,
   .edu {
-    cursor: pointer;
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 4px 16px;
+    gap: 8px 16px;
     align-items: center;
     padding: 28px 0;
+  }
+  summary {
+    cursor: pointer;
     list-style: none;
+  }
+  .positions,
+  .edu .position {
+    grid-column: 1/-1;
   }
   .positions {
     display: grid;
@@ -417,18 +430,35 @@ const stats = [
   summary::-webkit-details-marker {
     display: none;
   }
-  summary svg,
-  .edu span:last-child {
-    grid-row: 1/4;
-    grid-column: 2;
-    color: var(--text);
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 13px 0 17px;
+    border: 1px solid var(--outline);
+    border-radius: 99px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 560;
+    white-space: nowrap;
+    transition:
+      background-color 0.22s,
+      border-color 0.22s;
+  }
+  summary:hover .toggle {
+    background: var(--surface);
+    border-color: var(--accent);
+  }
+  .toggle svg {
     transition: transform 0.25s;
   }
-  .edu span:last-child {
-    font-size: 24px;
+  details[open] .toggle svg {
+    transform: rotate(180deg);
   }
-  details[open] summary svg {
-    transform: rotate(45deg);
+  details:not([open]) .hide,
+  details[open] .show {
+    display: none;
   }
   .years {
     font-size: 14px;
@@ -447,10 +477,6 @@ const stats = [
   .skill:last-child {
     padding-bottom: 0;
   }
-  .edu:hover {
-    text-decoration: none;
-  }
-  .edu:hover .company,
   summary:hover .company {
     color: var(--accent);
   }

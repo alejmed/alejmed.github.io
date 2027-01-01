@@ -4,7 +4,7 @@ Personal portfolio site for Alejandro Blanco, built with [Astro](https://astro.b
 
 ## Pages
 
-Home, Projects, Experience, Skills, Education, Resume, Contact, and Built With. Page content lives in `src/data/` (`projects.ts`, `experience.ts`, `skills.ts`).
+Home, Projects, Experience, Skills, Resume, Contact, and Built With. Page content lives in `src/data/` (`projects.ts`, `experience.ts`, `skills.ts`).
 
 ## Develop
 
