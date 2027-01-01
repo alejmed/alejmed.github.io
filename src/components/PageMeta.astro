@@ -1,4 +1,6 @@
 ---
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+
 interface Props {
   title: string;
   description: string;
@@ -8,6 +10,7 @@ const { title, description } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 
+<link rel="preload" as="font" type="font/woff2" href={inter} crossorigin />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
 <title>{title}</title>

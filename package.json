@@ -12,17 +12,14 @@
     "test": "npm run build && node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.2",
-    "astro": "^4.16.0"
+    "@fontsource-variable/inter": "^6.0.3",
+    "astro": "^7.5.8"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.4",
-    "playwright-core": "^1.60.0",
-    "prettier": "^3.3.0",
-    "prettier-plugin-astro": "^0.14.0",
+    "@astrojs/check": "^0.9.12",
+    "playwright-core": "1.60.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^0.14.1",
     "typescript": "^5.9.3"
-  },
-  "overrides": {
-    "@astrojs/language-server": "2.15.4"
   }
 }
