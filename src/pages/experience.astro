@@ -58,6 +58,7 @@ import { jobs } from '../data/experience';
                 <span class="role-period text-muted">{role.period}</span>
               </div>
             ))}
+            {job.impact && <p class="impact">{job.impact}</p>}
             <ul class="bullets">
               {job.bullets.map((b) => (
                 <li set:html={b} />
@@ -188,6 +189,11 @@ import { jobs } from '../data/experience';
 
   .role-period {
     font-size: 0.82rem;
+  }
+
+  .impact {
+    margin: 1rem 0;
+    font-weight: 520;
   }
 
   .bullets {

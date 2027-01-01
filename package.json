@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "resumes": "npm run build && node scripts/export-resumes.mjs",
     "check": "astro check",
     "format": "prettier --write .",
     "test": "npm run build && node scripts/smoke.mjs"

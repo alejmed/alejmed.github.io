@@ -17,7 +17,15 @@ npm run format   # prettier
 CHROME_PATH=/path/to/chromium npm test  # build and check desktop and mobile flows
 ```
 
-All résumé downloads use the checked-in `public/resume.pdf`. The optional `scripts/generate-pdf.mjs` produces separate themed copies in `dist/`.
+## Résumés
+
+The main Resume link downloads the recruiter edition. The résumé page also offers the portfolio edition. Both PDFs use the same content as `src/pages/resume.astro` and its print rules in `src/styles/resume.css`.
+
+Run `CHROME_PATH=/path/to/chromium npm run resumes` after changing the résumé. It builds the site, prints both US Letter editions locally, and checks that each fits one page before writing `resume.pdf` and `resume-portfolio.pdf` to `public/` and `dist/`. Commit the two files in `public/` with the source changes. Ordinary builds use the checked-in PDFs.
+
+The older `scripts/generate-pdf.mjs` writes separate light and dark samples in `dist/` from its own template.
+
+## Artwork and tests
 
 The homepage uses a WebGL 2 sculpture with a still image fallback. The [EarnIn Card image](https://www.earnin.com/_next/static/media/earnin-card.075dcd28.png) comes from [EarnIn’s product page](https://www.earnin.com/get-live-pay-on-earnin-card). The Account Activity transactions and the interactive MobileAgenticWorkflow example are illustrative. They use no customer data or internal templates. The merchant and bank logos in the sample history are local SVGs from [Simple Icons](https://simpleicons.org/). The smoke test uses Playwright route interception to serve built files in memory. It makes no external requests.
 

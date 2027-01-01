@@ -1,11 +1,8 @@
 // Exercise the production build without a server or external network traffic.
 import assert from 'node:assert/strict';
-import { existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { origin, serveBuild } from './serve-build.mjs';
 import { chromium } from 'playwright-core';
 
-const root = resolve('dist');
-const origin = 'https://portfolio.test';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const errors = [];
 
@@ -15,17 +12,7 @@ async function openSite(width, height, options = {}) {
     colorScheme: 'dark',
     ...options,
   });
-  await context.route('**/*', (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== origin) return route.abort();
-    let path = resolve(root, '.' + url.pathname);
-    if (existsSync(path) && statSync(path).isDirectory()) path = resolve(path, 'index.html');
-    if (!existsSync(path)) {
-      if (url.pathname !== '/favicon.ico') errors.push(url.pathname);
-      return route.fulfill({ status: 404 });
-    }
-    return route.fulfill({ path });
-  });
+  await serveBuild(context, errors);
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   page.on('pageerror', (err) => errors.push(err.message));
@@ -129,6 +116,21 @@ try {
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
     assert.equal(await phone.locator('a[download]').first().getAttribute('href'), '/resume.pdf');
   }
+
+  await phone.goto(origin + '/resume/');
+  const editions = await phone.locator('.download').evaluateAll((links) =>
+    Promise.all(
+      links.map(async (link) => {
+        const response = await fetch(link.href);
+        return [new URL(link.href).pathname, (await response.text()).slice(0, 5)];
+      })
+    )
+  );
+  assert.deepEqual(editions, [
+    ['/resume.pdf', '%PDF-'],
+    ['/resume-portfolio.pdf', '%PDF-'],
+  ]);
+  assert.match(await phone.locator('.resume').innerText(), /MobileAgenticWorkflow/);
 
   const basic = await openSite(320, 660, { javaScriptEnabled: false });
   assert.equal(await basic.locator('.work article:visible').count(), 3);
