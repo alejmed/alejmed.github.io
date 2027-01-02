@@ -30,6 +30,11 @@ async function checkHome() {
       await desktop.locator('html').evaluate((el) => el.classList.contains('dark')),
       theme === 'dark'
     );
+    const themeColors = await desktop
+      .locator('meta[name="theme-color"]')
+      .evaluateAll((tags) => tags.map((tag) => tag.getAttribute('content')));
+    assert.ok(themeColors.length > 0);
+    assert.ok(themeColors.every((c) => c === (theme === 'dark' ? '#1b2017' : '#f6f1e5')));
     // Native downloads bypass Playwright request interception. Read the same URL
     // through the page to check the link and the actual built PDF in both themes.
     const pdf = await desktop.locator('nav a[download]').evaluate(async (link) => {
@@ -39,6 +44,12 @@ async function checkHome() {
     assert.deepEqual(pdf, { url: origin + '/resume.pdf', signature: '%PDF-' });
     await desktop.locator('#themeToggle').click();
   }
+  const person = JSON.parse(
+    await desktop.locator('script[type="application/ld+json"]').textContent()
+  );
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, 'Alejandro Blanco');
+  assert.ok(person.sameAs.includes('https://github.com/alejmed'));
   assert.equal(
     await desktop.getByRole('link', { name: 'Get in touch' }).getAttribute('href'),
     'mailto:alejbmed@gmail.com'
@@ -257,6 +268,12 @@ async function checkPhone() {
   }
 
   await phone.goto(origin + '/resume/');
+  const artwork = await phone.locator('.artwork').evaluate((img) => ({
+    src: img.getAttribute('src'),
+    width: img.getAttribute('width'),
+    height: img.getAttribute('height'),
+  }));
+  assert.deepEqual(artwork, { src: '/tree-resume.webp', width: '320', height: '320' });
   const editions = await phone.locator('.download').evaluateAll((links) =>
     Promise.all(
       links.map(async (link) => {
@@ -270,6 +287,24 @@ async function checkPhone() {
     ['/resume-portfolio.pdf', '%PDF-'],
   ]);
   assert.match(await phone.locator('.resume').innerText(), /MobileAgenticWorkflow/);
+
+  await phone.goto(origin + '/404.html');
+  assert.equal(await phone.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+  assert.equal(await phone.locator('meta[name="description"]').count(), 1);
+  assert.equal(await phone.locator('link[rel="canonical"]').count(), 0);
+  assert.match(await phone.locator('main h1').innerText(), /Page not found/);
+  assert.equal(await phone.getByRole('link', { name: 'Back to home' }).getAttribute('href'), '/');
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  const crawl = await phone.evaluate(async () => {
+    const [robots, sitemap] = await Promise.all([
+      fetch('/robots.txt').then((r) => r.text()),
+      fetch('/sitemap.xml').then((r) => r.text()),
+    ]);
+    return { robots, sitemap };
+  });
+  assert.match(crawl.robots, /Sitemap:\s+https:\/\/alejmed\.github\.io\/sitemap\.xml/);
+  assert.match(crawl.sitemap, /<loc>https:\/\/alejmed\.github\.io\/<\/loc>/);
 }
 
 async function checkWithoutJavaScript() {

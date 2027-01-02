@@ -1,0 +1,38 @@
+---
+// Builds to /404.html, which GitHub Pages serves for any missing address.
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Page not found | Alejandro Blanco"
+  description="There is no page at this address on Alejandro Blanco’s portfolio."
+  noindex={true}
+>
+  <div class="container standalone not-found">
+    <h1>Page not found<span>.</span></h1>
+    <p class="text-muted">The link may be old, or the address may have a typo.</p>
+    <div class="actions">
+      <a href="/" class="btn btn-primary">Back to home</a>
+      <a href="/resume/" class="btn btn-outline">View résumé</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .not-found {
+    text-align: center;
+  }
+  .not-found h1 {
+    margin-bottom: 20px;
+  }
+  h1 span {
+    color: var(--pop);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+</style>

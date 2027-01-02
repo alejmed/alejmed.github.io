@@ -88,7 +88,14 @@ const skills = [
               </div>
               {[pending, posted].map((entry) => (
                 <div class:list={['fare', { pending: entry === pending }]}>
-                  <img src="/merchants/uber.svg" width="40" height="40" alt="" />
+                  <img
+                    src="/merchants/uber.svg"
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
                   <div>
                     <strong>{entry.merchant}</strong>
                     <small>{entry === pending ? 'Pending' : 'Posted · $4 tip'}</small>

@@ -24,7 +24,8 @@
 <script>
   import { mount } from './tree';
   const studio = document.querySelector<HTMLElement>('.studio')!;
-  mount(studio);
+  // The second frame starts after the first paint, so building the tree never delays the text.
+  requestAnimationFrame(() => requestAnimationFrame(() => mount(studio)));
 </script>
 <style>
   .studio {

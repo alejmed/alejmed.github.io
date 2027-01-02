@@ -1,22 +1,21 @@
 /* Homepage only. The page scrolls normally: nothing is pinned over the content or moves with it. */
 
-/* First load */
+/* First load. Lift only: a fade would hide the heading from the first paint. */
 .intro > * {
-  animation: arrive 0.78s cubic-bezier(0.2, 0.75, 0.23, 1) backwards;
+  animation: arrive 0.42s cubic-bezier(0.2, 0.75, 0.23, 1) backwards;
 }
 .intro h1 {
-  animation-delay: 0.045s;
+  animation-delay: 0.03s;
 }
 .intro .bio {
-  animation-delay: 0.105s;
+  animation-delay: 0.06s;
 }
 .intro .actions {
-  animation-delay: 0.16s;
+  animation-delay: 0.09s;
 }
 @keyframes arrive {
   from {
-    opacity: 0;
-    transform: translateY(26px);
+    transform: translateY(14px);
   }
 }
 

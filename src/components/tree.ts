@@ -289,6 +289,15 @@ export function mount(studio: HTMLElement) {
     poster.classList.add('fallback');
   });
 
+  // Measured when next needed after the canvas may have moved, not on every pointer event.
+  let box: DOMRect | undefined;
+  const forgetBox = () => {
+    box = undefined;
+  };
+  canvas.addEventListener('pointerenter', forgetBox);
+  addEventListener('scroll', forgetBox, { passive: true });
+  addEventListener('resize', forgetBox);
+
   let drag: { id: number; x: number; y: number } | undefined;
   canvas.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -296,15 +305,15 @@ export function mount(studio: HTMLElement) {
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener('pointermove', (e) => {
+    box ??= canvas.getBoundingClientRect();
     if (drag?.id === e.pointerId) {
-      targetYaw -= ((e.clientX - drag.x) * 5) / canvas.clientWidth;
+      targetYaw -= ((e.clientX - drag.x) * 5) / box.width;
       // Stay above the ground and below a bird's-eye view.
-      targetPitch = clamp(targetPitch + ((e.clientY - drag.y) * 2) / canvas.clientWidth, 0.02, 0.7);
+      targetPitch = clamp(targetPitch + ((e.clientY - drag.y) * 2) / box.width, 0.02, 0.7);
       drag.x = e.clientX;
       drag.y = e.clientY;
       schedule();
     } else if (!reduced.matches && !tired) {
-      const box = canvas.getBoundingClientRect();
       touch[0] = ((e.clientX - box.left) / box.width) * 2 - 1;
       touch[1] = 1 - ((e.clientY - box.top) / box.height) * 2;
       touch[2] = clamp(touch[2] + (e.movementX / box.width) * 0.7, -0.12, 0.12);

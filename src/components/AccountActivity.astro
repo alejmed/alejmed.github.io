@@ -83,6 +83,8 @@ const dollars = (cents: number) => currency.format(cents / 100);
                 alt=""
                 width="40"
                 height="40"
+                loading="lazy"
+                decoding="async"
                 class={merchant}
               />
               <div>
@@ -150,6 +152,8 @@ const dollars = (cents: number) => currency.format(cents / 100);
   sort.addEventListener('change', render);
   expand.addEventListener('click', () => {
     host.style.minHeight = host.offsetHeight + 'px';
+    // Load every logo now, so none pop in while the full history scrolls.
+    rows.forEach((row) => (row.querySelector('img')!.loading = 'eager'));
     dialog.append(activity);
     dialog.showModal();
     render();

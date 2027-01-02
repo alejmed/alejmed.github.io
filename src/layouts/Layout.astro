@@ -1,5 +1,5 @@
 ---
-import { currentTitle } from '../data/experience';
+import { currentTitle, jobs } from '../data/experience';
 import Nav from '../components/Nav.astro';
 import PageMeta from '../components/PageMeta.astro';
 import ThemeInit from '../components/ThemeInit.astro';
@@ -8,12 +8,32 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = `Alejandro Blanco is ${currentTitle} at EarnIn. He led the mobile launch of EarnIn Card and built MobileAgenticWorkflow, an AI harness for anyone contributing to its Android and iOS apps.`,
+  noindex = false,
 } = Astro.props;
+
+// Structured data for search engines, on the homepage only.
+const person =
+  Astro.url.pathname === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: 'Alejandro Blanco',
+        url: 'https://alejmed.github.io/',
+        jobTitle: currentTitle,
+        worksFor: { '@type': 'Organization', name: jobs[0].company, url: jobs[0].link.url },
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'California State University, Sacramento',
+        },
+        sameAs: ['https://github.com/alejmed'],
+      }
+    : undefined;
 ---
 
 <!doctype html>
@@ -21,7 +41,16 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <PageMeta title={title} description={description} />
+    <PageMeta title={title} description={description} noindex={noindex} />
+    {
+      person && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(person).replace(/</g, '\\u003c')}
+        />
+      )
+    }
 
     <!-- Theme init (prevents flash on first load) -->
     <ThemeInit />

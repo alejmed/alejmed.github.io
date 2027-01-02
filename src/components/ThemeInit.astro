@@ -1,6 +1,7 @@
 ---
 // Inline (not bundled) so it runs before first paint: applies the tab's stored theme,
-// or the OS preference, without a flash of the wrong theme.
+// or the OS preference, without a flash of the wrong theme. Also keeps the theme-color
+// tags (rendered earlier, by PageMeta) matched to the page, including after a toggle.
 ---
 
 <script is:inline>
@@ -15,5 +16,14 @@
     if (stored === 'dark' || (!stored && prefersDark)) {
       document.documentElement.classList.add('dark');
     }
+    const root = document.documentElement;
+    function syncThemeColor() {
+      // The two --bg values in global.css, which may not be parsed yet.
+      const color = root.classList.contains('dark') ? '#1b2017' : '#f6f1e5';
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
+        meta.setAttribute('content', color);
+    }
+    syncThemeColor();
+    new MutationObserver(syncThemeColor).observe(root, { attributeFilter: ['class'] });
   })();
 </script>
