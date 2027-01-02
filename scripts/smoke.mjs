@@ -50,6 +50,11 @@ async function checkHome() {
   assert.equal(person['@type'], 'Person');
   assert.equal(person.name, 'Alejandro Blanco');
   assert.ok(person.sameAs.includes('https://github.com/alejmed'));
+  assert.ok(person.sameAs.includes('https://www.linkedin.com/in/alejandro-blanco-b2b2b3210/'));
+  assert.equal(
+    await desktop.getByRole('link', { name: 'LinkedIn profile' }).getAttribute('href'),
+    'https://www.linkedin.com/in/alejandro-blanco-b2b2b3210/'
+  );
   assert.equal(
     await desktop.getByRole('link', { name: 'Get in touch' }).getAttribute('href'),
     'mailto:alejbmed@gmail.com'
@@ -287,6 +292,10 @@ async function checkPhone() {
     ['/resume-portfolio.pdf', '%PDF-'],
   ]);
   assert.match(await phone.locator('.resume').innerText(), /MobileAgenticWorkflow/);
+  assert.equal(
+    await phone.locator('.resume a[href*="linkedin.com"]').getAttribute('href'),
+    'https://www.linkedin.com/in/alejandro-blanco-b2b2b3210/'
+  );
 
   await phone.goto(origin + '/404.html');
   assert.equal(await phone.locator('meta[name="robots"]').getAttribute('content'), 'noindex');

@@ -1,5 +1,6 @@
 ---
 import GithubIcon from '../components/icons/GithubIcon.astro';
+import LinkedinIcon from '../components/icons/LinkedinIcon.astro';
 import MailIcon from '../components/icons/MailIcon.astro';
 import Tree from '../components/Tree.astro';
 import Layout from '../layouts/Layout.astro';
@@ -51,9 +52,16 @@ const stats = [
           <a href="mailto:alejbmed@gmail.com" class="btn btn-outline"
             ><MailIcon size={17} />Get in touch</a
           >
-          <a class="github" href="https://github.com/alejmed" aria-label="GitHub profile"
-            ><GithubIcon size={23} /></a
-          >
+          <div class="socials">
+            <a
+              class="social"
+              href="https://www.linkedin.com/in/alejandro-blanco-b2b2b3210/"
+              aria-label="LinkedIn profile"><LinkedinIcon size={21} /></a
+            >
+            <a class="social" href="https://github.com/alejmed" aria-label="GitHub profile"
+              ><GithubIcon size={23} /></a
+            >
+          </div>
         </div>
       </div>
       <Tree />
@@ -219,21 +227,26 @@ const stats = [
     color: var(--text);
   }
   .hero .actions,
-  .github {
+  .socials,
+  .social {
     display: flex;
     align-items: center;
   }
   .hero .actions {
     gap: 12px;
     margin-top: 32px;
+    flex-wrap: wrap;
   }
-  .github {
+  .socials {
+    gap: 4px;
+  }
+  .social {
     justify-content: center;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     color: var(--text-muted);
   }
-  .github:hover {
+  .social:hover {
     color: var(--text);
   }
   .stats {
@@ -322,13 +335,13 @@ const stats = [
   }
   @media (max-width: 410px) {
     .btn {
-      padding: 0 13px;
-      gap: 7px;
+      padding: 0 12px;
+      gap: 6px;
       font-size: 13px;
       min-height: 46px;
     }
-    .github {
-      width: 44px;
+    .socials {
+      gap: 0;
     }
     .stats div {
       padding-left: 12px;
